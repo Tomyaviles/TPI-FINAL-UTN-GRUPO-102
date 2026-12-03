@@ -2,6 +2,8 @@
 
 Proyecto: Sistema de Gestión para Gimnasios Multisede (Grupo 102)
 
+Documentos relacionados: [Casos de Uso](./CASOS_DE_USO.md) · [Reglas de Negocio](./REGLAS_NEGOCIO.md) · [Matriz de Trazabilidad](./TRAZABILIDAD.md)
+
 # 1. Requerimientos Funcionales (RF)
 
 
@@ -30,7 +32,7 @@ Proyecto: Sistema de Gestión para Gimnasios Multisede (Grupo 102)
 
 * RF-08 (Registro de Transacciones): El sistema debe registrar las transacciones de cobro de cuotas, asociando el socio, monto abonado, método de pago ('efectivo', 'transferencia', 'mercadopago') y período correspondiente (mes y año).
 * RF-09 (Actualización Automática de Vencimiento): Al registrar un pago exitoso, el sistema debe recalcular automáticamente la fecha_vencimiento y actualizar el estado_cuota del socio a 'al_dia'. 
-* RF-10 (Detección de Morosidad): El sistema debe evaluar de forma continua las fechas límite y cambiar automáticamente el estado_cuota del socio a 'vencido' cuando la fecha actual supere su fecha_vencimiento. 
+* RF-10 (Detección de Morosidad): El sistema debe identificar como moroso a todo socio cuya fecha actual supere su fecha_vencimiento, o que tenga el estado_cuota 'vencido' o 'suspendido', y mostrarlo en un listado con los días de atraso. 
 
 
 ## Módulo 5: Control de Ingreso y Asistencia
@@ -77,7 +79,7 @@ Proyecto: Sistema de Gestión para Gimnasios Multisede (Grupo 102)
 
 ## Usabilidad y Adaptabilidad
 
-*RNF-07 (Diseño Responsive y Multidipositivo): La interfaz de usuario desarrollada con Tailwind CSS debe adaptarse automáticamente a pantallas de escritorio (PC/Tablet para gestión administrativa) y a pantallas de dispositivos móviles (para autogestión de socios e instructores).   
+* RNF-07 (Diseño Responsive y Multidispositivo): La interfaz de usuario desarrollada con Tailwind CSS debe adaptarse automáticamente a pantallas de escritorio (PC/Tablet para gestión administrativa) y a pantallas de dispositivos móviles (para autogestión de socios e instructores).   
 * RNF-08 (Eficiencia de Operación en Recepción): La interfaz de control de acceso debe diseñarse de modo que el personal de recepción pueda verificar y autorizar el ingreso de un socio en un máximo de 2 acciones (clics o lecturas).   
 
 

@@ -11,7 +11,8 @@ Trabajo Final Integrador para la Tecnicatura Universitaria en Programación a Di
 
 **Tutor asignado:** Gerardo A. Herrera Molas  
 **Fecha de inicio:** Agosto 2026  
-**Repositorio:** [TPI-FINAL-UTN-GRUPO-102](https://github.com/Tomyaviles/TPI-FINAL-UTN-GRUPO-102)
+**Repositorio:** [TPI-FINAL-UTN-GRUPO-102](https://github.com/Tomyaviles/TPI-FINAL-UTN-GRUPO-102)  
+**Sistema desplegado:** [gestion-gimnasios-utn.vercel.app](https://gestion-gimnasios-utn.vercel.app)
 
 ---
 
@@ -31,19 +32,26 @@ Sistema web multisede enfocado en la administración integral de gimnasios. La s
 - Vinculación de socios y operadores a sedes específicas (soporte multisede).
 - Búsqueda avanzada y filtrado dinámico por DNI, nombre o estado de cuenta.
 
-### 3. Membresías, Cobros y Notificaciones
+### 3. Membresías y Cobros
 - Administración de planes, tarifas y períodos de vigencia.
 - Registro de pagos de cuotas y cálculo automático de fechas de vencimiento.
 - Identificación instantánea de socios morosos y estado de cuenta.
-- Envíos automatizados de recordatorios de cobro y avisos de vencimiento por correo electrónico.
 
 ### 4. Control de Ingreso y Asistencia
 - Verificación del estado de la membresía en tiempo real mediante API al momento del acceso.
 - Registro automatizado de ingresos y asistencias discriminados por sede y franja horaria.
-- Generación de carnet digital / token QR para autogestión y validación en puerta.
+- Generación de token QR para la validación en puerta.
 
 ### 5. Panel de Control (Dashboard)
 - Indicadores básicos de gestión: total de socios activos, cobranza acumulada del mes y métricas de morosidad.
+
+### Funcionalidades deseables (fuera del núcleo mínimo)
+Se desarrollarán solo si los tiempos lo permiten (RF-15 a RF-18, módulos 7 a 11 en [`MODULOS.md`](./docs/MODULOS.md)):
+- Notificaciones de vencimiento por correo electrónico.
+- Portal del socio: consulta de cuota, vencimiento y carnet digital desde el celular.
+- Gestión de rutinas por parte del profesor.
+- Reserva de clases con cupo y lista de espera.
+- Reportes avanzados de asistencia por sede y franja horaria.
 
 ---
 
@@ -59,10 +67,22 @@ Sistema web multisede enfocado en la administración integral de gimnasios. La s
 
 ## Estructura del Repositorio
 * [`/docs`](./docs): Documentación técnica e informes del proyecto.
-  * [`ESQUEMA_BD.md`](./docs/ESQUEMA_BD.md): Diagrama Entidad-Relación y definición del modelo de datos.
-  * [`MODULOS.md`](./docs/MODULOS.md): Listado de módulos del sistema y mapeo a la arquitectura del repositorio.
-  * [`USUARIOS_ADMIN.md`](./docs/USUARIOS_ADMIN.md): Cómo crear tu usuario admin para desarrollo.
-* `/src`: Código fuente de la aplicación *(en desarrollo)*.
+  * **Análisis**
+    * [`Propuesta_Proyecto.md`](./docs/Propuesta_Proyecto.md): Problema, actores, stack y alcance.
+    * [`Requerimientos.md`](./docs/Requerimientos.md): Requerimientos funcionales (RF-01 a RF-18) y no funcionales (RNF-01 a RNF-09).
+    * [`CASOS_DE_USO.md`](./docs/CASOS_DE_USO.md): Actores, diagrama y especificación de casos de uso.
+    * [`REGLAS_NEGOCIO.md`](./docs/REGLAS_NEGOCIO.md): Catálogo de reglas de negocio (RN-01 a RN-25).
+    * [`TRAZABILIDAD.md`](./docs/TRAZABILIDAD.md): Matriz RF → CU → RN → módulo → tabla → código.
+  * **Diseño**
+    * [`ARQUITECTURA.md`](./docs/ARQUITECTURA.md): Capas, seguridad por rol, despliegue y decisiones de arquitectura.
+    * [`MODULOS.md`](./docs/MODULOS.md): Módulos del sistema, estado y mapeo a carpetas.
+    * [`DIAGRAMAS.md`](./docs/DIAGRAMAS.md): Diagrama de clases, de secuencia y de actividades.
+    * [`ESQUEMA_BD.md`](./docs/ESQUEMA_BD.md): Diagrama Entidad-Relación.
+    * [`explicacion de relaciones.md`](./docs/explicacion%20de%20relaciones.md): Detalle de tablas y relaciones.
+    * [`script_sql.md`](./docs/script_sql.md): Script de creación de la base.
+  * **Desarrollo**
+    * [`USUARIOS_ADMIN.md`](./docs/USUARIOS_ADMIN.md): Cómo crear tu usuario admin para desarrollo.
+* `/src`: Código fuente de la aplicación (Next.js App Router).
 * `/supabase`: Migraciones de la base de datos (`migrations/`) y datos de prueba (`seed.sql`).
 
 ---
@@ -78,7 +98,7 @@ Sistema web multisede enfocado en la administración integral de gimnasios. La s
    ```bash
    npm run dev
    ```
-   Abrir [http://localhost:3000](http://localhost:3000) e iniciar sesión con tu usuario admin (ver [`docs/USUARIOS_ADMIN.md`](./docs/USUARIOS_ADMIN.md)). El Dashboard muestra la cantidad de registros por tabla para confirmar que la conexión funciona.
+   Abrir [http://localhost:3000](http://localhost:3000) e iniciar sesión con tu usuario admin (ver [`docs/USUARIOS_ADMIN.md`](./docs/USUARIOS_ADMIN.md)). El administrador entra al Dashboard con los indicadores; cada rol ve solo las secciones que le corresponden.
 
 **Base de datos:** el esquema está en `supabase/migrations/` y los datos de prueba en `supabase/seed.sql`. Cualquier cambio a las tablas se hace con una migración nueva, avisando al grupo.
 
@@ -86,5 +106,5 @@ Sistema web multisede enfocado en la administración integral de gimnasios. La s
 
 ## Estado de Entregas y Cronograma
 - [x] **1.ª Entrega (30/08):** Propuesta de proyecto, stack tecnológico y repositorio inicial.
-- [ ] **2.ª Entrega (27/09):** Esquema de base de datos y listado de módulos aprobados (Regularidad).
+- [x] **2.ª Entrega (27/09):** Esquema de base de datos y listado de módulos aprobados (Regularidad).
 - [ ] **Entrega Final (14/11):** Repositorio completo, servicio en la nube activo, informe y video explicativo.

@@ -93,7 +93,7 @@ Sí, para la escala planteada. El caso de uso es un gimnasio o una cadena de poc
 * **Gestión de socios:** Alta, baja, modificación y consulta, con historial.
 * **Planes y membresías:** Definición de planes, precios y períodos de vigencia.
 * **Cobros:** Registro de pagos, cálculo automático de vencimientos y listado de morosos.
-* **Control de ingreso:** Verificación mediante API del estado del socio (`activo == true` y cuota al día), generación de token/tag de ingreso en tiempo real y registro de asistencia.
+* **Control de ingreso:** Verificación mediante API del estado del socio (cuota al día y vencimiento no superado), generación de token/tag de ingreso en tiempo real y registro de asistencia.
 * **Usuarios y roles:** Administrador, recepción y profesor, con permisos diferenciados.
 * **Panel con indicadores básicos:** Socios activos, cobranza del mes y deuda acumulada.
 
