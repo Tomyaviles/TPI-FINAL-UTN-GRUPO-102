@@ -1,0 +1,92 @@
+# Matriz de Trazabilidad
+
+**Proyecto:** Sistema de Gestión para Gimnasios Multisede
+**Grupo:** 102
+
+La matriz vincula cada requerimiento con el caso de uso que lo cubre, las reglas de negocio que aplica, el módulo, las tablas de la base y los archivos donde está implementado. Sirve para comprobar que **todo requerimiento tiene diseño e implementación** y que **todo lo implementado responde a un requerimiento**.
+
+Documentos relacionados: [Requerimientos](./Requerimientos.md) · [Casos de Uso](./CASOS_DE_USO.md) · [Reglas de Negocio](./REGLAS_NEGOCIO.md) · [Módulos](./MODULOS.md) · [Esquema BD](./ESQUEMA_BD.md)
+
+**Estados:** ✅ Implementado · 🟡 En desarrollo · ⬜ Diseñado (sin código)
+
+---
+
+## 1. Requerimientos funcionales — núcleo mínimo
+
+| RF | Descripción corta | CU | RN | Módulo | Tablas | Implementación | Estado |
+|---|---|---|---|---|---|---|---|
+| RF-01 | Inicio de sesión | CU-01 | RN-01 | 1 | `auth.users` | `app/(auth)/login/`, `middleware.ts` | ✅ |
+| RF-02 | Control de roles y permisos | CU-01, CU-02 | RN-02, RN-03, RN-04, RN-11 | 1 | `perfiles` | `lib/auth.ts`, `lib/permisos.ts`, `app/usuarios/`, migraciones `politicas_*` | ✅ |
+| RF-03 | Alta de socio sin cuenta | CU-05 | RN-10 | 2 | `socios.user_id` | `app/socios/actions.ts` | ✅ |
+| RF-04 | Gestión de sedes | CU-03 | RN-04, RN-05 | 2 | `sedes` | `app/sedes/` | ✅ |
+| RF-05 | Ficha del socio (ABM) | CU-05, CU-06, CU-08 | RN-08, RN-09, RN-12, RN-13 | 2 | `socios` | `app/socios/`, `components/socios/` | ✅ |
+| RF-06 | Búsqueda y filtro de socios | CU-07 | RN-11 | 2 | `socios` | `app/socios/page.tsx` | ✅ |
+| RF-07 | Gestión de planes | CU-04 | RN-06, RN-07 | 3 | `planes` | `app/planes/`, `components/planes/` | ✅ |
+| RF-08 | Registro de pagos | CU-09 | RN-15, RN-17 | 4 | `pagos` | `components/cobros/`, función `registrar_pago()` | 🟡 |
+| RF-09 | Actualización automática del vencimiento | CU-09 | RN-16 | 4 | `pagos`, `socios` | función `calcular_nuevo_vencimiento()` | 🟡 |
+| RF-10 | Detección de morosidad | CU-10 | RN-14 | 4 | `socios` | vista `v_socios_morosos`, `components/cobros/TablaMoroso.tsx` | 🟡 |
+| RF-11 | Validación de acceso en puerta | CU-11 | RN-14, RN-19, RN-22 | 5 | `socios` | `app/ingreso/` | 🟡 |
+| RF-12 | Registro de asistencia multisede | CU-11, CU-12 | RN-20, RN-21 | 5 | `asistencias` | `app/ingreso/`, políticas `*_asistencias` | 🟡 |
+| RF-13 | Credencial / token QR | CU-11 | RN-19 | 5 | `socios` | `app/ingreso/` | ⬜ |
+| RF-14 | Dashboard de métricas | CU-13 | RN-23, RN-24, RN-25 | 6 | `socios`, `pagos`, `planes` | `app/dashboard/`, `lib/metricas.ts` | ✅ |
+
+## 2. Requerimientos funcionales — deseables
+
+| RF | Descripción corta | CU | Módulo | Estado |
+|---|---|---|---|---|
+| RF-15 | Avisos por correo | CU-14 | 7 · Notificaciones | ⬜ Fuera del núcleo |
+| RF-16 | Portal del socio | CU-15 | 8 · Portal del Socio | ⬜ Fuera del núcleo |
+| RF-17 | Asignación de rutinas | CU-16 | 9 · Rutinas | ⬜ Fuera del núcleo |
+| RF-18 | Reserva de clases | CU-17 | 10 · Reserva de Clases | ⬜ Fuera del núcleo |
+
+## 3. Requerimientos no funcionales
+
+| RNF | Descripción corta | Cómo se cumple | Cómo se verifica |
+|---|---|---|---|
+| RNF-01 | Validación de ingreso ≤ 500 ms | Consulta por DNI (columna con índice `UNIQUE`) en una sola llamada | Medir tiempo de respuesta en la pestaña Red del navegador |
+| RNF-02 | Dashboard y listado ≤ 2 s | Consultas en paralelo (`Promise.all`) y solo las columnas necesarias | Medir con Lighthouse / pestaña Red |
+| RNF-03 | HTTPS / TLS | Vercel y Supabase sirven todo por HTTPS | Revisar el certificado en el navegador |
+| RNF-04 | Integridad referencial | Claves foráneas y `ON DELETE CASCADE` en `pagos` y `asistencias` | `supabase/migrations/esquema_inicial.sql` |
+| RNF-05 | Disponibilidad ≥ 99,5 % | Servicios administrados (Vercel + Supabase) | SLA de los proveedores |
+| RNF-06 | Escalabilidad multisede | `sede_id` en socios, asistencias y perfiles; RLS por sede | Crear una sede nueva y operar sin cambiar código |
+| RNF-07 | Diseño responsive | Tailwind CSS con breakpoints (`md:`) | Probar en celular y escritorio |
+| RNF-08 | Ingreso en ≤ 2 acciones | Pantalla de ingreso con un solo campo y resultado inmediato | Prueba manual con cronómetro |
+| RNF-09 | Repositorio único Next.js + TS | Un solo repo con front, back y migraciones | Estructura del repositorio |
+
+## 4. Matriz Casos de Uso × Actores
+
+| CU | Administrador | Recepción | Profesor | Socio |
+|---|:---:|:---:|:---:|:---:|
+| CU-01 Iniciar sesión | ✔ | ✔ | ✔ | ✔ |
+| CU-02 Crear usuario del personal | ✔ | | | |
+| CU-03 Gestionar sedes | ✔ | | | |
+| CU-04 Gestionar planes | ✔ | | | |
+| CU-05 Registrar socio | ✔ | ✔ (su sede) | | |
+| CU-06 Modificar socio | ✔ | ✔ (su sede) | | |
+| CU-07 Buscar y filtrar socios | ✔ | ✔ (su sede) | ✔ (su sede) | |
+| CU-08 Suspender socio | ✔ | | | |
+| CU-09 Registrar pago | ✔ | ✔ (su sede) | | |
+| CU-10 Consultar morosos | ✔ | ✔ (su sede) | | |
+| CU-11 Validar ingreso | ✔ | ✔ (su sede) | | ✔ (presenta DNI/QR) |
+| CU-12 Consultar asistencias | ✔ | | ✔ (su sede) | |
+| CU-13 Ver dashboard | ✔ | | | |
+
+## 5. Matriz Módulos × Tablas
+
+| Módulo | `sedes` | `planes` | `socios` | `pagos` | `asistencias` | `perfiles` |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| 1. Autenticación y Roles | L | | | | | C/L |
+| 2. Socios y Sedes | C/L/M | L | C/L/M | | | |
+| 3. Planes | | C/L/M/B | L | | | |
+| 4. Cobros | | L | L/M | C/L | | |
+| 5. Ingreso y Asistencia | L | | L | | C/L | |
+| 6. Dashboard | L | L | L | L | | |
+
+C = crea · L = lee · M = modifica · B = borra
+
+## 6. Cobertura
+
+- Los **14 RF del núcleo** tienen caso de uso, regla de negocio, módulo y tabla asignados.
+- **8 de 14** están implementados; **5** en desarrollo (Cobros e Ingreso) y **1** solo diseñado (RF-13, QR).
+- Los **4 RF deseables** tienen caso de uso y módulo definidos, y quedan fuera del núcleo mínimo.
+- Todas las pantallas del sistema (`src/app/*`) responden a al menos un RF.
