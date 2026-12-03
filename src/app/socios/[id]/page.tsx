@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 
 import SocioForm from "@/components/socios/SocioForm";
 import SuspenderSocioButton from "@/components/socios/SuspenderSocioButton";
+import HistorialPagos from "@/components/cobros/HistorialPagos";
+import HistorialAsistencias from "@/components/socios/HistorialAsistencias";
 
 import type { Socio, Sede, Plan } from "@/types/database";
 
@@ -19,38 +21,21 @@ export default async function DetalleSocioPage({ params }: Props) {
   const perfil = await requerirRol(["admin", "recepcion"]);
   const esAdmin = perfil.rol === "admin";
 
-  // Obtener el identificador del socio desde la URL.
   const { id } = await params;
-
   const supabase = await createClient();
 
-  // Consultar socio, sedes y planes en paralelo.
   const [socioResult, sedesResult, planesResult] = await Promise.all([
-    supabase
-      .from("socios")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle(),
-
-    supabase
-      .from("sedes")
-      .select("*")
-      .order("nombre"),
-
-    supabase
-      .from("planes")
-      .select("*")
-      .order("nombre"),
+    supabase.from("socios").select("*").eq("id", id).maybeSingle(),
+    supabase.from("sedes").select("*").order("nombre"),
+    supabase.from("planes").select("*").order("nombre"),
   ]);
 
-  // Manejar errores de consulta.
   if (socioResult.error) {
     throw new Error(
       `No se pudo consultar el socio: ${socioResult.error.message}`
     );
   }
 
-  // Mostrar 404 si el socio no existe.
   if (!socioResult.data) {
     notFound();
   }
@@ -190,6 +175,34 @@ export default async function DetalleSocioPage({ params }: Props) {
             </dd>
           </div>
         </dl>
+      </section>
+
+      {/* Historial de pagos */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-2 text-xl font-semibold text-slate-900">
+          Historial de pagos
+        </h2>
+
+        <p className="mb-5 text-sm text-slate-600">
+          Consultá los pagos registrados y los períodos abonados
+          por el socio.
+        </p>
+
+        <HistorialPagos socioId={socio.id} />
+      </section>
+
+      {/* Historial de asistencias */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="mb-2 text-xl font-semibold text-slate-900">
+          Historial de asistencias
+        </h2>
+
+        <p className="mb-5 text-sm text-slate-600">
+          Consultá las fechas, los horarios y las sedes de los
+          ingresos registrados.
+        </p>
+
+        <HistorialAsistencias socioId={socio.id} />
       </section>
 
       {/* Formulario de edición */}
