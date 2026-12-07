@@ -1,10 +1,8 @@
-<<<<<<< HEAD
 import ModuloPendiente from "@/components/ModuloPendiente";
 import { requerirRol } from "@/lib/auth";
 
 export default async function IngresoPage() {
   await requerirRol(["admin", "recepcion", "socio"]);
-=======
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -95,7 +93,6 @@ export default function PantallaRecepcion({ sedeId }: { sedeId: string }) {
       setDni('');
     }
   };
->>>>>>> 1a1dfe4 (feat: avance en interfaz de ingresos, falta funciones en el supa)
 
   return (
     <div className="max-w-xl mx-auto p-6 bg-white rounded-xl shadow-lg mt-10">
