@@ -13,7 +13,7 @@ export default function CobrosPage() {
   const [sociosEncontrados, setSociosEncontrados] = useState<any[]>([]);
   const [socioSeleccionado, setSocioSeleccionado] = useState<any | null>(null);
   const [monto, setMonto] = useState<number | ''>('');
-  const [metodoPago, setMetodoPago] = useState('efectivo');
+  const [metodoPago, setMetodoPago] = useState('Efectivo');
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
   const [morosos, setMorosos] = useState<any[]>([]);

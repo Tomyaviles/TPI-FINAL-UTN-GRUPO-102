@@ -64,8 +64,7 @@ export default function FormularioCobro({
               >
                 <option value="efectivo">Efectivo</option>
                 <option value="transferencia">Transferencia</option>
-                <option value="tarjeta_debito">Tarjeta de Débito</option>
-                <option value="tarjeta_credito">Tarjeta de Crédito</option>
+                <option value="tarjeta_debito">Mercado Pago</option>
               </select>
             </div>
 
