@@ -59,9 +59,9 @@ export async function crearBase() {
   return db;
 }
 
-// Ejecuta una consulta como si la hiciera ese usuario, con sus permisos.
+// Ejecuta varias consultas seguidas como si las hiciera ese usuario, con sus permisos.
 // Al final deshace todo, así un test no afecta al siguiente.
-export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
+export async function ejecutarVariasComo(db: PGlite, usuario: Usuario, consultas: string[]) {
   const id = usuario === "anonimo" ? "" : USUARIOS[usuario];
   const rolPostgres = usuario === "anonimo" ? "anon" : "authenticated";
 
@@ -69,8 +69,18 @@ export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
   try {
     await db.query("SELECT set_config('test.usuario', $1, true)", [id]);
     await db.exec(`SET LOCAL ROLE ${rolPostgres}`);
-    return await db.query<Record<string, unknown>>(sql);
+    const resultados = [];
+    for (const sql of consultas) {
+      resultados.push(await db.query<Record<string, unknown>>(sql));
+    }
+    return resultados;
   } finally {
     await db.exec("ROLLBACK");
   }
+}
+
+// Lo mismo, con una sola consulta
+export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
+  const [resultado] = await ejecutarVariasComo(db, usuario, [sql]);
+  return resultado;
 }

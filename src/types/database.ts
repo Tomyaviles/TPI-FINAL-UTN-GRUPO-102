@@ -104,6 +104,15 @@ export type Database = {
         };
         Returns: { success: boolean; nueva_fecha_vencimiento: string };
       };
+      validar_ingreso: {
+        Args: { p_dni: string; p_sede_id: string | null };
+        Returns: {
+          permitido: boolean;
+          motivo: string | null;
+          nombre?: string;
+          fecha_vencimiento?: string | null;
+        };
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
