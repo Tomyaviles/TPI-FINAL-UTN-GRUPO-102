@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,53 +7,100 @@ import { cerrarSesion } from "@/app/(auth)/login/actions";
 import { NOMBRE_ROL, seccionesDelRol } from "@/lib/permisos";
 import type { Rol } from "@/types/database";
 
-// El perfil lo busca el layout (que corre en el servidor) y lo pasa por props
-export default function Sidebar({
-  nombre,
-  rol,
-}: {
+type SidebarProps = {
   nombre: string | null;
   rol: Rol | null;
-}) {
+};
+
+export default function Sidebar({ nombre, rol }: SidebarProps) {
   const pathname = usePathname();
 
-  // El login se muestra sin menú
+  // El inicio de sesión no necesita el menú lateral.
   if (pathname.startsWith("/login")) return null;
 
-  // Solo mostramos lo que el rol puede ver
+  // Conservamos los permisos de navegación existentes.
   const secciones = seccionesDelRol(rol);
 
   return (
-    <aside className="w-full border-b border-slate-200 bg-slate-900 text-slate-100 md:min-h-screen md:w-56 md:border-b-0">
-      <div className="px-4 pt-4 text-lg font-bold">Gestión Gimnasios</div>
-      <div className="px-4 pb-4 text-xs text-slate-400">
-        {nombre ?? "Sin perfil"}
-        {rol && ` · ${NOMBRE_ROL[rol]}`}
+    <aside className="flex w-full shrink-0 flex-col bg-ui-navigation text-white md:min-h-screen md:w-64">
+      {/* Identidad del sistema */}
+      <header className="border-b border-slate-600 px-5 py-6">
+        <p className="text-xl font-bold">
+          Gestión Gimnasios
+        </p>
+
+        <p className="mt-1 text-sm text-slate-200">
+          Sistema de gestión
+        </p>
+      </header>
+
+      {/* Información del usuario */}
+      <div className="border-b border-slate-600 px-5 py-4">
+        <p className="break-words text-base font-semibold">
+          {nombre ?? "Sin perfil"}
+        </p>
+
+        {rol && (
+          <p className="mt-1 text-sm text-slate-200">
+            {NOMBRE_ROL[rol]}
+          </p>
+        )}
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:flex-col md:pb-0">
-        {secciones.map((s) => {
-          const activa = pathname.startsWith(s.href);
-          return (
-            <Link
-              key={s.href}
-              href={s.href}
-              className={`whitespace-nowrap rounded px-3 py-2 text-sm ${
-                activa ? "bg-slate-700 font-semibold" : "hover:bg-slate-800"
-              }`}
-            >
-              {s.label}
-            </Link>
-          );
-        })}
+
+      {/* Navegación principal accesible */}
+      <nav
+        aria-label="Navegación principal"
+        className="flex-1 px-3 py-4"
+      >
+        <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1">
+          {secciones.map((s) => {
+            const activa =
+              pathname === s.href ||
+              pathname.startsWith(`${s.href}/`);
+
+            return (
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  aria-current={activa ? "page" : undefined}
+                  className={`flex min-h-11 items-center
+                    justify-between gap-2 rounded-lg
+                    px-4 py-3 text-base ${
+                      activa
+                        ? "bg-ui-primary font-semibold text-white"
+                        : "text-slate-100 hover:bg-slate-700"
+                    }`}
+                >
+                  <span>
+                    {s.label === "Dashboard"
+                      ? "Panel principal"
+                      : s.label}
+                  </span>
+
+                  {activa && (
+                    <span aria-hidden="true">✓</span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
-      <form action={cerrarSesion} className="px-2 pb-3 md:mt-4">
-        <button
-          type="submit"
-          className="w-full rounded px-3 py-2 text-left text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-        >
-          Cerrar sesión
-        </button>
-      </form>
+
+      {/* Cierre de sesión */}
+      <div className="border-t border-slate-600 p-3">
+        <form action={cerrarSesion}>
+          <button
+            type="submit"
+            className="min-h-11 w-full rounded-lg
+              px-4 py-3 text-left text-base
+              font-medium text-slate-100
+              hover:bg-slate-700"
+          >
+            Cerrar sesión
+          </button>
+        </form>
+      </div>
     </aside>
   );
 }
