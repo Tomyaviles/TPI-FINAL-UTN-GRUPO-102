@@ -1,72 +1,238 @@
+
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { crearUsuario, type EstadoForm } from "./actions";
 import type { Sede } from "@/types/database";
 
-const estadoInicial: EstadoForm = { error: null, ok: null };
+const estadoInicial: EstadoForm = {
+  error: null,
+  ok: null,
+};
 
-const claseInput = "mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm";
+const claseInput =
+  "mt-2 min-h-12 w-full rounded-lg border " +
+  "border-ui-border bg-ui-surface px-3 py-3 " +
+  "text-base text-ui-text";
 
-export default function FormUsuario({ sedes }: { sedes: Sede[] }) {
-  const [estado, formAction, cargando] = useActionState(crearUsuario, estadoInicial);
+const claseLabel =
+  "block text-base font-medium text-ui-text";
+
+export default function FormUsuario({
+  sedes,
+}: {
+  sedes: Sede[];
+}) {
+  const [estado, formAction, cargando] =
+    useActionState(crearUsuario, estadoInicial);
+
+  const [mostrarPassword, setMostrarPassword] =
+    useState(false);
 
   return (
-    // key: cuando se crea uno bien, el form se re-monta y queda vacío
     <form
       key={estado.ok ?? "form"}
       action={formAction}
-      className="rounded border border-slate-200 bg-white p-4"
+      aria-labelledby="titulo-nuevo-usuario"
+      aria-busy={cargando}
+      className="rounded-xl border border-slate-300
+        bg-ui-surface p-5 sm:p-6"
     >
-      <h2 className="font-semibold">Nuevo usuario</h2>
+      <h2
+        id="titulo-nuevo-usuario"
+        className="text-xl font-semibold text-ui-text"
+      >
+        Nuevo usuario
+      </h2>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <label className="text-sm">
-          Nombre y apellido
-          <input name="nombre" required className={claseInput} />
-        </label>
-        <label className="text-sm">
-          Email
-          <input name="email" type="email" required className={claseInput} />
-        </label>
-        <label className="text-sm">
-          Contraseña inicial
-          <input name="password" type="text" minLength={6} required className={claseInput} />
-        </label>
-        <label className="text-sm">
-          Rol
-          <select name="rol" required className={claseInput}>
+      <p className="mt-2 text-ui-text-secondary">
+        Registrá un integrante del personal y
+        asignale una sede y un rol.
+      </p>
+
+      <p className="mt-2 text-sm text-ui-text-secondary">
+        Todos los campos son obligatorios.
+      </p>
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="usuario-nombre"
+            className={claseLabel}
+          >
+            Nombre y apellido
+          </label>
+
+          <input
+            id="usuario-nombre"
+            name="nombre"
+            autoComplete="off"
+            required
+            className={claseInput}
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="usuario-email"
+            className={claseLabel}
+          >
+            Correo electrónico
+          </label>
+
+          <input
+            id="usuario-email"
+            name="email"
+            type="email"
+            autoComplete="off"
+            required
+            className={claseInput}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label
+            htmlFor="usuario-password"
+            className={claseLabel}
+          >
+            Contraseña inicial
+          </label>
+
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <input
+                id="usuario-password"
+                name="password"
+                type={mostrarPassword ? "text" : "password"}
+                autoComplete="new-password"
+                aria-describedby="ayuda-password"
+                minLength={6}
+                required
+                className={claseInput}
+              />
+            </div>
+
+            <button
+              type="button"
+              aria-controls="usuario-password"
+              onClick={() =>
+                setMostrarPassword((valor) => !valor)
+              }
+              className="min-h-12 rounded-lg border
+                border-ui-border px-4 py-2
+                font-medium text-ui-text
+                hover:bg-slate-100"
+            >
+              {mostrarPassword ? "Ocultar" : "Mostrar"}
+              <span className="sr-only">
+                {" "}contraseña
+              </span>
+            </button>
+          </div>
+
+          <p
+            id="ayuda-password"
+            className="mt-2 text-sm text-ui-text-secondary"
+          >
+            Mínimo 6 caracteres.
+          </p>
+        </div>
+
+        <div>
+          <label
+            htmlFor="usuario-rol"
+            className={claseLabel}
+          >
+            Rol
+          </label>
+
+          <select
+            id="usuario-rol"
+            name="rol"
+            required
+            className={claseInput}
+          >
             <option value="recepcion">Recepción</option>
             <option value="profesor">Profesor</option>
           </select>
-        </label>
-        <label className="text-sm">
-          Sede
-          <select name="sede_id" required className={claseInput}>
-            <option value="">Elegir sede...</option>
+        </div>
+
+        <div>
+          <label
+            htmlFor="usuario-sede"
+            className={claseLabel}
+          >
+            Sede
+          </label>
+
+          <select
+            id="usuario-sede"
+            name="sede_id"
+            required
+            className={claseInput}
+          >
+            <option value="">Seleccionar sede</option>
+
             {sedes.map((sede) => (
               <option key={sede.id} value={sede.id}>
                 {sede.nombre}
               </option>
             ))}
           </select>
-        </label>
+        </div>
       </div>
 
       {estado.error && (
-        <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{estado.error}</p>
+        <div
+          role="alert"
+          className="mt-5 rounded-lg border
+            border-ui-error bg-red-50 p-4
+            text-ui-error"
+        >
+          <p className="font-semibold">
+            No se pudo crear el usuario
+          </p>
+
+          <p className="mt-1">{estado.error}</p>
+        </div>
       )}
+
       {estado.ok && (
-        <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-700">{estado.ok}</p>
+        <div
+          role="status"
+          className="mt-5 rounded-lg border
+            border-ui-success bg-green-50 p-4
+            text-ui-success"
+        >
+          <p className="font-semibold">
+            Operación exitosa
+          </p>
+
+          <p className="mt-1">{estado.ok}</p>
+        </div>
       )}
 
       <button
         type="submit"
         disabled={cargando}
-        className="mt-4 rounded bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+        className="mt-6 min-h-12 w-full rounded-lg
+          bg-ui-primary px-6 py-3 text-base
+          font-semibold text-white
+          hover:bg-ui-primary-hover
+          disabled:cursor-not-allowed
+          disabled:opacity-60 sm:w-auto"
       >
-        {cargando ? "Creando..." : "Crear usuario"}
+        {cargando ? "Creando usuario..." : "Crear usuario"}
       </button>
+
+      <p
+        role="status"
+        className="mt-2 text-sm text-ui-text-secondary"
+      >
+        {cargando
+          ? "Procesando la solicitud. Por favor, esperá."
+          : ""}
+      </p>
     </form>
   );
 }
