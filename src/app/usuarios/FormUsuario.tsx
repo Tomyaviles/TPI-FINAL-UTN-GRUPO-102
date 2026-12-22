@@ -21,7 +21,7 @@ const claseLabel =
 export default function FormUsuario({
   sedes,
 }: {
-  sedes: Sede[];
+  sedes: Pick<Sede, "id" | "nombre">[];
 }) {
   const [estado, formAction, cargando] =
     useActionState(crearUsuario, estadoInicial);
