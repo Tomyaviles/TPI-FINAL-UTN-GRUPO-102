@@ -94,6 +94,12 @@ export type Database = {
       };
     };
     Functions: {
+      buscar_socios_cobros: {
+        Args: {
+          p_busqueda: string;
+        };
+        Returns: Database["public"]["Tables"]["socios"]["Row"][];
+      };
       registrar_pago: {
         Args: {
           p_socio_id: string;

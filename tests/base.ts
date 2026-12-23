@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
+import { unaccent } from "@electric-sql/pglite/contrib/unaccent";
 import { readdirSync, readFileSync } from "fs";
 
 // Base de datos de prueba: un Postgres en memoria con nuestras migraciones
@@ -25,11 +26,17 @@ export type Usuario = keyof typeof USUARIOS | "anonimo";
 const PARTE_DE_SUPABASE = `
   CREATE ROLE anon;
   CREATE ROLE authenticated;
+
   CREATE SCHEMA auth;
+  CREATE SCHEMA IF NOT EXISTS extensions;
+
   CREATE TABLE auth.users (id UUID PRIMARY KEY);
+
   CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS
     $$ SELECT nullif(current_setting('test.usuario', true), '')::uuid $$;
+
   GRANT USAGE ON SCHEMA auth, public TO anon, authenticated;
+  GRANT USAGE ON SCHEMA extensions TO authenticated;
 `;
 
 // El esquema inicial va primero; el resto en orden de fecha
@@ -41,7 +48,11 @@ function leerMigraciones() {
 }
 
 export async function crearBase() {
-  const db = new PGlite();
+  const db = new PGlite({
+    extensions: {
+      unaccent,
+    },
+  });
   await db.exec(PARTE_DE_SUPABASE);
   for (const sql of leerMigraciones()) await db.exec(sql);
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
