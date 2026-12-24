@@ -56,7 +56,6 @@ export type Socio = {
   estado_cuota: EstadoCuota;
   created_at: string;
 };
-
 export type Pago = {
   id: string;
   socio_id: string;
@@ -65,6 +64,8 @@ export type Pago = {
   fecha_pago: string;
   periodo_mes: number | null;
   periodo_anio: number | null;
+  operacion_id: string | null;
+  vencimiento_resultante: string | null;
 };
 
 export type Asistencia = {
@@ -146,7 +147,24 @@ export type Database = {
 
         Returns: string;
       };
+      registrar_pago_idempotente: {
+  Args: {
+    p_operacion_id: string;
+    p_socio_id: string;
+    p_monto: number;
+    p_metodo_pago: string;
+    p_periodo_mes: number;
+    p_periodo_anio: number;
+  };
 
+  Returns: {
+    success: boolean;
+    pago_id: string;
+    operacion_id: string;
+    nueva_fecha_vencimiento: string;
+    reutilizado: boolean;
+  };
+};
       registrar_pago: {
         Args: {
           p_socio_id: string;

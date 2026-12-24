@@ -16,12 +16,35 @@ import {
   esMontoValido,
   esMetodoPagoValido,
   esPlanValido,
-  obtenerPeriodoPago,
-  esRespuestaPagoExitosa,
+  esRespuestaPagoIdempotente,
+  METODOS_PAGO,
 } from "@/lib/validaciones-cobros";
 
-export default function PantallaCobros() {
+import {
+  crearOperacionCobro,
+  guardarOperacionPendiente,
+  recuperarOperacionPendiente,
+  eliminarOperacionPendiente,
+  type OperacionCobro,
+} from "@/lib/operaciones-cobros";
+
+export default function PantallaCobros({ usuarioId }: { usuarioId: string }) {
   const [supabase] = useState(() => createClient());
+
+  const [pendiente, setPendiente] = useState<OperacionCobro | null>(null);
+  const [almacenamientoListo, setAlmacenamientoListo] = useState(false);
+  const [errorAlmacenamiento, setErrorAlmacenamiento] = useState(false);
+
+  useEffect(() => {
+    try {
+      setPendiente(recuperarOperacionPendiente(window.sessionStorage, usuarioId));
+      setAlmacenamientoListo(true);
+    } catch {
+      setErrorAlmacenamiento(true);
+    }
+  }, [usuarioId]);
+
+  const bloqueado = !almacenamientoListo || errorAlmacenamiento || pendiente !== null;
 
   const [busqueda, setBusqueda] = useState("");
   const [sociosEncontrados, setSociosEncontrados] =
@@ -106,7 +129,7 @@ export default function PantallaCobros() {
 
   // Buscar socios con debounce y cancelación.
   const buscarSocios = (query: string) => {
-    if (registrandoPago.current) return;
+    if (registrandoPago.current || bloqueado) return;
 
     cancelarBusqueda();
 
@@ -187,7 +210,7 @@ export default function PantallaCobros() {
 
   // Seleccionar un socio y recuperar el precio del plan.
   const seleccionarSocio = (socio: SocioCobro) => {
-    if (registrandoPago.current) return;
+    if (registrandoPago.current || bloqueado) return;
 
     cancelarBusqueda();
 
@@ -207,7 +230,7 @@ export default function PantallaCobros() {
 
   // Consultar los datos actuales del socio seleccionado desde la tabla.
   const seleccionarMoroso = async (moroso: Moroso) => {
-    if (registrandoPago.current) return;
+    if (registrandoPago.current || bloqueado) return;
 
     cancelarBusqueda();
     const version = versionBusqueda.current;
@@ -254,52 +277,32 @@ export default function PantallaCobros() {
     }
   };
 
-  // Registrar el pago con las validaciones centralizadas.
-  const handleRegistrarPago = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (registrandoPago.current || !socioSeleccionado) return;
-
-    if (!esPlanValido(socioSeleccionado.planes)) {
-      setMensaje({ tipo: "error", texto: "El socio debe tener un plan con duración válida." });
-      return;
-    }
-    if (!esMontoValido(monto)) {
-      setMensaje({ tipo: "error", texto: "El importe ingresado no es válido." });
-      return;
-    }
-    if (!esMetodoPagoValido(metodoPago)) {
-      setMensaje({ tipo: "error", texto: "Seleccioná un método de pago válido." });
-      return;
-    }
-
+  // Reutilizar siempre el identificador y los datos originales.
+  const enviarOperacion = async (operacion: OperacionCobro) => {
+    if (registrandoPago.current || !almacenamientoListo || errorAlmacenamiento) return;
     registrandoPago.current = true;
     setCargando(true);
     setMensaje(null);
 
     try {
-      const { mes, anio } = obtenerPeriodoPago();
-      const { data, error } = await supabase.rpc("registrar_pago", {
-        p_socio_id: socioSeleccionado.id,
-        p_monto: monto,
-        p_metodo_pago: metodoPago,
-        p_periodo_mes: mes,
-        p_periodo_anio: anio,
-      });
-
-      if (error || !esRespuestaPagoExitosa(data)) {
-        setMensaje({
-          tipo: "error",
-          texto: "No se pudo confirmar el pago. Verificá si fue registrado antes de volver a intentarlo.",
-        });
-        return;
-      }
-
-      const [anioVencimiento, mesVencimiento, dia] = data.nueva_fecha_vencimiento.split("-");
-      setMensaje({
-        tipo: "exito",
-        texto: `¡Pago registrado exitosamente! Nuevo vencimiento: ${dia}/${mesVencimiento}/${anioVencimiento}.`,
-      });
+      guardarOperacionPendiente(window.sessionStorage, usuarioId, operacion);
+      setPendiente(operacion);
       cancelarBusqueda();
+      const { data, error } = await supabase.rpc("registrar_pago_idempotente", {
+        p_operacion_id: operacion.operacionId,
+        p_socio_id: operacion.socioId,
+        p_monto: operacion.monto,
+        p_metodo_pago: operacion.metodoPago,
+        p_periodo_mes: operacion.mes,
+        p_periodo_anio: operacion.anio,
+      });
+      if (error || !esRespuestaPagoIdempotente(data, operacion.operacionId)) {
+        throw new Error("Resultado no confirmado");
+      }
+      eliminarOperacionPendiente(window.sessionStorage, usuarioId, operacion.operacionId);
+      setPendiente(null);
+      const [anio, mes, dia] = data.nueva_fecha_vencimiento.split("-");
+      setMensaje({ tipo: "exito", texto: `${data.reutilizado ? "Pago recuperado correctamente" : "Pago registrado correctamente"}. Nuevo vencimiento: ${dia}/${mes}/${anio}.` });
       setSocioSeleccionado(null);
       setSociosEncontrados([]);
       setBusqueda("");
@@ -309,13 +312,29 @@ export default function PantallaCobros() {
       setErrorBusqueda(null);
       void cargarMorosos();
     } catch {
-      setMensaje({
-        tipo: "error",
-        texto: "No pudimos confirmar el resultado del pago. Verificá si fue registrado antes de reintentar.",
-      });
+      setMensaje({ tipo: "error", texto: "No se pudo completar la confirmación. Si existe una operación pendiente, reintentá esa misma operación. Si el problema persiste, solicitá revisión administrativa antes de iniciar otro pago." });
+      try {
+        setPendiente(recuperarOperacionPendiente(window.sessionStorage, usuarioId));
+      } catch {
+        setErrorAlmacenamiento(true);
+      }
     } finally {
       registrandoPago.current = false;
       setCargando(false);
+    }
+  };
+
+  const handleRegistrarPago = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (registrandoPago.current || bloqueado || !socioSeleccionado) return;
+    if (!esPlanValido(socioSeleccionado.planes) || !esMontoValido(monto) || !esMetodoPagoValido(metodoPago)) {
+      setMensaje({ tipo: "error", texto: "Revisá el plan, el importe y el método de pago." });
+      return;
+    }
+    try {
+      await enviarOperacion(crearOperacionCobro(socioSeleccionado.id, monto, metodoPago));
+    } catch {
+      setMensaje({ tipo: "error", texto: "No se pudo preparar la operación de cobro." });
     }
   };
 
@@ -332,6 +351,27 @@ export default function PantallaCobros() {
         </p>
       </header>
 
+      {errorAlmacenamiento ? (
+        <p role="alert" className="rounded-lg border border-ui-error p-4 text-ui-error">
+          No se puede recuperar el almacenamiento de cobros. Solicitá revisión administrativa antes de registrar otro pago.
+        </p>
+      ) : !almacenamientoListo ? (
+        <p role="status">Comprobando operaciones pendientes...</p>
+      ) : pendiente ? (
+        <section aria-labelledby="titulo-pendiente" className="space-y-4 rounded-xl border border-ui-border bg-ui-surface p-5">
+          <h2 id="titulo-pendiente" className="text-xl font-bold">Pago pendiente de confirmación</h2>
+          <p>Reintentá la misma operación únicamente si corresponde al cobro original.</p>
+          <p>Socio (ID): {pendiente.socioId}</p>
+          <p>Importe: {pendiente.monto.toLocaleString("es-AR", { style: "currency", currency: "ARS" })}</p>
+          <p>Método: {METODOS_PAGO.find(m => m.value === pendiente.metodoPago)?.label}</p>
+          <p>Período: {pendiente.mes}/{pendiente.anio}</p>
+          <p className="break-all">Operación: {pendiente.operacionId}</p>
+          {mensaje && <p role="alert" className="text-ui-error">{mensaje.texto}</p>}
+          <button type="button" disabled={cargando} onClick={() => void enviarOperacion(pendiente)} className="min-h-12 rounded-lg bg-ui-primary px-5 py-3 font-semibold text-white disabled:opacity-60">
+            {cargando ? "Confirmando..." : "Reintentar el mismo pago"}
+          </button>
+        </section>
+      ) : (
       <FormularioCobro
         socioSeleccionado={socioSeleccionado}
         monto={monto}
@@ -382,6 +422,8 @@ export default function PantallaCobros() {
         }
       />
 
+      )}
+
       {errorMorosos ? (
         <section
           className="rounded-xl border border-ui-error
@@ -401,7 +443,7 @@ export default function PantallaCobros() {
             Volver a intentar
           </button>
         </section>
-      ) : (
+      ) : !bloqueado && (
         <TablaMorosos
           morosos={morosos}
           onSeleccionarParaCobrar={(m) => {

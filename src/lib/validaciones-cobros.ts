@@ -100,3 +100,51 @@ export function esRespuestaPagoExitosa(
     fechaConvertida.toISOString().slice(0, 10) === fecha
   );
 }
+
+// Validar identificadores UUID.
+export function esUUIDValido(valor: unknown): valor is string {
+  return (
+    typeof valor === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valor)
+  );
+}
+
+// Respuesta exitosa de un cobro idempotente.
+export type RespuestaPagoIdempotente = {
+  success: true;
+  pago_id: string;
+  operacion_id: string;
+  nueva_fecha_vencimiento: string;
+  reutilizado: boolean;
+};
+
+// Comprobar que la respuesta sea válida y corresponda
+// a la operación que fue enviada al servidor.
+export function esRespuestaPagoIdempotente(
+  respuesta: unknown,
+  operacionEsperada: string,
+): respuesta is RespuestaPagoIdempotente {
+  if (!esUUIDValido(operacionEsperada)) {
+    return false;
+  }
+
+  if (!esRespuestaPagoExitosa(respuesta)) {
+    return false;
+  }
+
+  if (
+    !("pago_id" in respuesta) ||
+    !("operacion_id" in respuesta) ||
+    !("reutilizado" in respuesta)
+  ) {
+    return false;
+  }
+
+  return (
+    esUUIDValido(respuesta.pago_id) &&
+    esUUIDValido(respuesta.operacion_id) &&
+    respuesta.operacion_id.toLowerCase() ===
+      operacionEsperada.toLowerCase() &&
+    typeof respuesta.reutilizado === "boolean"
+  );
+}
