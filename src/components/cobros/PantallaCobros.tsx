@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -13,6 +12,13 @@ import BuscadorSocio from "@/components/cobros/BuscadorSocio";
 import FormularioCobro from "@/components/cobros/FormularioCobro";
 import TablaMorosos from "@/components/cobros/TablaMoroso";
 import type { SocioCobro, Moroso } from "./tipos";
+import {
+  esMontoValido,
+  esMetodoPagoValido,
+  esPlanValido,
+  obtenerPeriodoPago,
+  esRespuestaPagoExitosa,
+} from "@/lib/validaciones-cobros";
 
 export default function PantallaCobros() {
   const [supabase] = useState(() => createClient());
@@ -71,7 +77,9 @@ export default function PantallaCobros() {
     try {
       const { data, error } = await supabase
         .from("v_socios_morosos")
-        .select("*");
+        .select(
+          "socio_id, nombre, apellido, dni, email, telefono, fecha_vencimiento, estado_cuota, sede_id, sede_nombre, plan_nombre, plan_precio, dias_atraso"
+        );
 
       if (error) {
         setErrorMorosos(
@@ -138,7 +146,7 @@ export default function PantallaCobros() {
             p_busqueda: termino,
           })
           .select(
-            "id, nombre, apellido, dni, fecha_vencimiento, estado_cuota, planes(nombre, precio)"
+            "id, nombre, apellido, dni, fecha_vencimiento, estado_cuota, planes(nombre, precio, duracion_dias)"
           )
           .abortSignal(abortController.signal)
           .returns<SocioCobro[]>();
@@ -197,25 +205,70 @@ export default function PantallaCobros() {
     setMonto(socio.planes?.precio ?? "");
   };
 
-  // Registrar el pago conservando la función SQL existente.
-  const handleRegistrarPago = async (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
-
+  // Consultar los datos actuales del socio seleccionado desde la tabla.
+  const seleccionarMoroso = async (moroso: Moroso) => {
     if (registrandoPago.current) return;
 
-    if (!socioSeleccionado) return;
+    cancelarBusqueda();
+    const version = versionBusqueda.current;
+    const abortController = new AbortController();
+    controlador.current = abortController;
 
-    if (
-      monto === "" ||
-      !Number.isFinite(Number(monto)) ||
-      Number(monto) <= 0
-    ) {
-      setMensaje({
-        tipo: "error",
-        texto: "Ingresá un importe mayor que cero.",
-      });
+    setSocioSeleccionado(null);
+    setSociosEncontrados([]);
+    setMonto("");
+    setMensaje(null);
+    setErrorBusqueda(null);
+    setBusquedaRealizada(false);
+    setBusqueda(`${moroso.nombre} ${moroso.apellido}`);
+    setBuscando(true);
+
+    try {
+      const { data, error } = await supabase
+        .from("socios")
+        .select(
+          "id, nombre, apellido, dni, fecha_vencimiento, estado_cuota, planes(nombre, precio, duracion_dias)"
+        )
+        .eq("id", moroso.socio_id)
+        .abortSignal(abortController.signal)
+        .single()
+        .returns<SocioCobro>();
+
+      if (abortController.signal.aborted || version !== versionBusqueda.current) return;
+
+      if (error || !data) {
+        setErrorBusqueda("No se pudieron recuperar los datos del socio.");
+        return;
+      }
+
+      seleccionarSocio(data);
+    } catch {
+      if (!abortController.signal.aborted && version === versionBusqueda.current) {
+        setErrorBusqueda("No se pudo conectar con el servidor.");
+      }
+    } finally {
+      if (version === versionBusqueda.current) {
+        setBuscando(false);
+        controlador.current = null;
+      }
+    }
+  };
+
+  // Registrar el pago con las validaciones centralizadas.
+  const handleRegistrarPago = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (registrandoPago.current || !socioSeleccionado) return;
+
+    if (!esPlanValido(socioSeleccionado.planes)) {
+      setMensaje({ tipo: "error", texto: "El socio debe tener un plan con duración válida." });
+      return;
+    }
+    if (!esMontoValido(monto)) {
+      setMensaje({ tipo: "error", texto: "El importe ingresado no es válido." });
+      return;
+    }
+    if (!esMetodoPagoValido(metodoPago)) {
+      setMensaje({ tipo: "error", texto: "Seleccioná un método de pago válido." });
       return;
     }
 
@@ -224,33 +277,28 @@ export default function PantallaCobros() {
     setMensaje(null);
 
     try {
-      const hoy = new Date();
+      const { mes, anio } = obtenerPeriodoPago();
+      const { data, error } = await supabase.rpc("registrar_pago", {
+        p_socio_id: socioSeleccionado.id,
+        p_monto: monto,
+        p_metodo_pago: metodoPago,
+        p_periodo_mes: mes,
+        p_periodo_anio: anio,
+      });
 
-      const { error } = await supabase.rpc(
-        "registrar_pago",
-        {
-          p_socio_id: socioSeleccionado.id,
-          p_monto: Number(monto),
-          p_metodo_pago: metodoPago,
-          p_periodo_mes: hoy.getMonth() + 1,
-          p_periodo_anio: hoy.getFullYear(),
-        }
-      );
-
-      if (error) {
+      if (error || !esRespuestaPagoExitosa(data)) {
         setMensaje({
           tipo: "error",
-          texto:
-            "No se pudo confirmar el pago. Verificá su estado antes de volver a intentarlo.",
+          texto: "No se pudo confirmar el pago. Verificá si fue registrado antes de volver a intentarlo.",
         });
         return;
       }
 
+      const [anioVencimiento, mesVencimiento, dia] = data.nueva_fecha_vencimiento.split("-");
       setMensaje({
         tipo: "exito",
-        texto: "¡Pago registrado exitosamente!",
+        texto: `¡Pago registrado exitosamente! Nuevo vencimiento: ${dia}/${mesVencimiento}/${anioVencimiento}.`,
       });
-
       cancelarBusqueda();
       setSocioSeleccionado(null);
       setSociosEncontrados([]);
@@ -259,13 +307,11 @@ export default function PantallaCobros() {
       setBuscando(false);
       setBusquedaRealizada(false);
       setErrorBusqueda(null);
-
       void cargarMorosos();
     } catch {
       setMensaje({
         tipo: "error",
-        texto:
-          "No pudimos confirmar el resultado del pago. Verificá si fue registrado antes de reintentar.",
+        texto: "No pudimos confirmar el resultado del pago. Verificá si fue registrado antes de reintentar.",
       });
     } finally {
       registrandoPago.current = false;
@@ -359,18 +405,7 @@ export default function PantallaCobros() {
         <TablaMorosos
           morosos={morosos}
           onSeleccionarParaCobrar={(m) => {
-            seleccionarSocio({
-              id: m.socio_id,
-              nombre: m.nombre,
-              apellido: m.apellido,
-              dni: m.dni,
-              fecha_vencimiento: m.fecha_vencimiento,
-              estado_cuota: "vencido",
-              planes: {
-                nombre: m.plan_nombre,
-                precio: m.plan_precio,
-              },
-            });
+            void seleccionarMoroso(m);
           }}
         />
       )}

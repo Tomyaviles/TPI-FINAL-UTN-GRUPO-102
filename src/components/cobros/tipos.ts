@@ -1,15 +1,27 @@
-import type { Database } from "@/types/database";
 
-// Socio tal como lo usa la pantalla de cobros (con su plan)
+import type {
+  Database,
+  EstadoCuota,
+} from "@/types/database";
+
+// Información del plan necesaria para registrar un cobro.
+export type PlanCobro = {
+  nombre: string | null;
+  precio: number | null;
+  duracion_dias: number | null;
+};
+
+// Información del socio necesaria para registrar un cobro.
 export type SocioCobro = {
   id: string;
   nombre: string;
   apellido: string;
   dni: string;
   fecha_vencimiento: string | null;
-  estado_cuota: string;
-  planes: { nombre: string | null; precio: number | null } | null;
+  estado_cuota: EstadoCuota | null;
+  planes: PlanCobro | null;
 };
 
-// Fila de la vista v_socios_morosos
-export type Moroso = Database["public"]["Views"]["v_socios_morosos"]["Row"];
+// Fila de la vista de morosidad.
+export type Moroso =
+  Database["public"]["Views"]["v_socios_morosos"]["Row"];
