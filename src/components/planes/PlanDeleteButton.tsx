@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { eliminarPlan } from "@/app/planes/actions";
 
 type Props = {
@@ -9,47 +10,113 @@ type Props = {
   nombre: string;
 };
 
-export default function PlanDeleteButton({ id, nombre }: Props) {
-  const [confirmando, setConfirmando] = useState(false);
+function BotonesConfirmacion({
+  cancelar,
+}: {
+  cancelar: () => void;
+}) {
+  const { pending } = useFormStatus();
+  const cancelarRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    cancelarRef.current?.focus();
+  }, []);
 
   return (
-    <div>
-      {!confirmando ? (
+    <>
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button
+          ref={cancelarRef}
           type="button"
-          onClick={() => setConfirmando(true)}
-          className="text-sm font-medium text-red-700 hover:text-red-900"
+          onClick={cancelar}
+          disabled={pending}
+          className="min-h-12 rounded-lg border border-ui-border bg-white px-5 py-3 font-semibold text-ui-text disabled:opacity-50"
         >
-          Eliminar plan
+          Cancelar
         </button>
-      ) : (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3">
-          <p className="mb-3 text-sm text-red-800">
-            ¿Confirmás que querés eliminar el plan &quot;{nombre}&quot;?
-          </p>
 
-          <div className="flex gap-3">
-            <form action={eliminarPlan}>
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-12 rounded-lg bg-ui-error px-5 py-3 font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+        >
+          {pending ? "Eliminando..." : "Sí, eliminar plan"}
+        </button>
+      </div>
+
+      <p role="status" className="text-sm text-ui-text-secondary">
+        {pending ? "Procesando la eliminación del plan." : ""}
+      </p>
+    </>
+  );
+}
+
+export default function PlanDeleteButton({ id, nombre }: Props) {
+  const [confirmando, setConfirmando] = useState(false);
+  const botonRef = useRef<HTMLButtonElement>(null);
+  const restaurarFoco = useRef(false);
+  const confirmacionId = useId();
+  const tituloId = useId();
+
+  useEffect(() => {
+    if (!confirmando && restaurarFoco.current) {
+      botonRef.current?.focus();
+      restaurarFoco.current = false;
+    }
+  }, [confirmando]);
+
+  function cancelar() {
+    restaurarFoco.current = true;
+    setConfirmando(false);
+  }
+
+  return (
+    <div className="space-y-3">
+      <button
+        ref={botonRef}
+        type="button"
+        hidden={confirmando}
+        aria-expanded={confirmando}
+        aria-controls={confirmacionId}
+        aria-label={`Eliminar plan ${nombre}`}
+        onClick={() => setConfirmando(true)}
+        className="min-h-12 rounded-lg border border-ui-error px-5 py-3 font-semibold text-ui-error hover:bg-red-50"
+      >
+        Eliminar plan
+      </button>
+
+      <div id={confirmacionId} hidden={!confirmando}>
+        {confirmando && (
+          <section
+            aria-labelledby={tituloId}
+            className="space-y-4 rounded-xl border border-ui-error bg-red-50 p-4"
+          >
+            <h4
+              id={tituloId}
+              className="font-bold text-ui-error"
+            >
+              Confirmar eliminación
+            </h4>
+
+            <p className="text-sm leading-relaxed text-ui-text">
+              ¿Confirmás que querés eliminar el plan{" "}
+              <strong>{nombre}</strong>?
+            </p>
+
+            <p className="text-sm text-ui-text-secondary">
+              Esta acción no se puede deshacer. Si el plan
+              está asociado a socios, el sistema impedirá
+              su eliminación.
+            </p>
+
+            <form action={eliminarPlan} className="space-y-2">
               <input type="hidden" name="id" value={id} />
 
-              <button
-                type="submit"
-                className="rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800"
-              >
-                Sí, eliminar
-              </button>
+              <BotonesConfirmacion cancelar={cancelar} />
             </form>
-
-            <button
-              type="button"
-              onClick={() => setConfirmando(false)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700"
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
+          </section>
+        )}
+      </div>
     </div>
   );
 }

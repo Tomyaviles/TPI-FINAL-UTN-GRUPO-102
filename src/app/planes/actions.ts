@@ -13,19 +13,52 @@ type DatosPlan = {
 };
 
 function validarDatos(formData: FormData): DatosPlan | null {
-  const nombre = String(formData.get("nombre") ?? "").trim();
-  const precio = Number(formData.get("precio"));
-  const duracion = Number(formData.get("duracion_dias"));
+  const nombreOriginal = formData.get("nombre");
+  const precioOriginal = formData.get("precio");
+  const duracionOriginal = formData.get("duracion_dias");
 
-  if (!nombre || nombre.length > 100) return null;
-  if (!Number.isFinite(precio) || precio <= 0) return null;
-  if (!Number.isInteger(duracion) || duracion <= 0) return null;
+  if (
+    typeof nombreOriginal !== "string" ||
+    typeof precioOriginal !== "string" ||
+    typeof duracionOriginal !== "string"
+  ) {
+    return null;
+  }
+
+  const nombre = nombreOriginal.trim().replace(/\s+/g, " ");
+  const precio = Number(precioOriginal);
+  const duracion = Number(duracionOriginal);
+
+  if (!nombre || nombre.length > 100) {
+    return null;
+  }
+
+  if (
+    !Number.isFinite(precio) ||
+    precio <= 0 ||
+    precio > 99999999.99 ||
+    precio !== Math.round(precio * 100) / 100
+  ) {
+    return null;
+  }
+
+  if (
+    !Number.isInteger(duracion) ||
+    duracion < 1 ||
+    duracion > 3650
+  ) {
+    return null;
+  }
 
   return {
     nombre,
     precio,
     duracion_dias: duracion,
   };
+}
+
+function esIdValido(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
 
 function informarError(mensaje: string): never {
@@ -44,7 +77,9 @@ export async function crearPlan(formData: FormData) {
   const datos = validarDatos(formData);
 
   if (!datos) {
-    informarError("Revisá el nombre, el precio y la duración.");
+    informarError(
+      "Ingresá un nombre válido, un precio positivo con hasta dos decimales y una duración de 1 a 3650 días."
+    );
   }
 
   const supabase = await createClient();
@@ -55,7 +90,10 @@ export async function crearPlan(formData: FormData) {
 
   if (error) {
     console.error("Error al crear el plan:", error.message);
-    informarError("No se pudo crear el plan. Verificá los datos e intentá nuevamente.");
+
+    informarError(
+      "No se pudo crear el plan. Revisá los datos e intentá nuevamente."
+    );
   }
 
   informarExito("El plan se creó correctamente.");
@@ -68,12 +106,14 @@ export async function actualizarPlan(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const datos = validarDatos(formData);
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+  if (!esIdValido(id)) {
     informarError("El identificador del plan no es válido.");
   }
 
   if (!datos) {
-    informarError("Revisá el nombre, el precio y la duración.");
+    informarError(
+      "Ingresá un nombre válido, un precio positivo con hasta dos decimales y una duración de 1 a 3650 días."
+    );
   }
 
   const supabase = await createClient();
@@ -86,32 +126,36 @@ export async function actualizarPlan(formData: FormData) {
 
   if (error) {
     console.error("Error al actualizar el plan:", error.message);
+
     informarError("No se pudo actualizar el plan.");
   }
 
   if (!data?.length) {
-    informarError("No se encontró el plan o no tenés permiso para modificarlo.");
+    informarError(
+      "No se encontró el plan o no tenés permiso para modificarlo."
+    );
   }
 
   informarExito("El plan se actualizó correctamente.");
 }
 
-// Eliminar un plan.
+// Eliminar un plan existente.
 export async function eliminarPlan(formData: FormData) {
   await requerirRol(["admin"]);
 
   const id = String(formData.get("id") ?? "");
 
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+  if (!esIdValido(id)) {
     informarError("El identificador del plan no es válido.");
   }
 
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("planes")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) {
     console.error("Error al eliminar el plan:", error.message);
@@ -123,6 +167,12 @@ export async function eliminarPlan(formData: FormData) {
     }
 
     informarError("No se pudo eliminar el plan.");
+  }
+
+  if (!data?.length) {
+    informarError(
+      "No se encontró el plan o no tenés permiso para eliminarlo."
+    );
   }
 
   informarExito("El plan se eliminó correctamente.");
