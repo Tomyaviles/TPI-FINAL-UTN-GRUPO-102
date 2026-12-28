@@ -51,7 +51,18 @@ describe("Estado efectivo de la cuota (RN-13 y RN-14)", () => {
     expect(obtenerEstadoCuota(datos, HOY)).toBe("vencido");
     expect(esMoroso(datos, HOY)).toBe(true);
   });
+    it.each([null, "invalido"])(
+    "considera moroso un estado administrativo no válido: %s",
+    (estado) => {
+      const datos = {
+        ...socio,
+        estado_cuota: estado,
+      };
 
+      expect(obtenerEstadoCuota(datos, HOY)).toBe("vencido");
+      expect(esMoroso(datos, HOY)).toBe(true);
+    },
+  );
   it("identifica a un socio suspendido", () => {
     const datos = {
       ...socio,

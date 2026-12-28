@@ -4,6 +4,7 @@
  *
  * RN-13: estados administrativos permitidos.
  * RN-14: detección de morosidad.
+ * RN-19: ingreso únicamente con membresía vigente.
  */
 
 export type DatosEstadoCuota = {
@@ -46,7 +47,11 @@ export function obtenerEstadoCuota(
     return "sin_vencimiento";
   }
 
-  if (socio.fecha_vencimiento < hoy) {
+  // Un estado nulo o inválido no representa una membresía vigente.
+  if (
+    socio.estado_cuota !== "al_dia" ||
+    socio.fecha_vencimiento < hoy
+  ) {
     return "vencido";
   }
 

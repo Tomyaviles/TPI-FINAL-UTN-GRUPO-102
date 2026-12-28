@@ -77,25 +77,45 @@ export default async function SociosPage({
     consulta = consulta.eq("sede_id", sedeSeleccionada);
   }
 
+
   // Filtrar en la base según el estado efectivo, respetando RLS.
   const hoy = hoyComoTexto();
+
   switch (estadoSeleccionado) {
     case "al_dia":
-      consulta = consulta.eq("estado_cuota", "al_dia").gt("fecha_vencimiento", hoy);
+      consulta = consulta
+        .eq("estado_cuota", "al_dia")
+        .gt("fecha_vencimiento", hoy);
       break;
+
     case "vence_hoy":
-      consulta = consulta.eq("estado_cuota", "al_dia").eq("fecha_vencimiento", hoy);
+      consulta = consulta
+        .eq("estado_cuota", "al_dia")
+        .eq("fecha_vencimiento", hoy);
       break;
+
     case "vencido":
-      consulta = consulta.or(`estado_cuota.eq.vencido,and(estado_cuota.eq.al_dia,fecha_vencimiento.lt.${hoy})`);
+      consulta = consulta.or(
+        `estado_cuota.eq.vencido,` +
+        `and(estado_cuota.eq.al_dia,fecha_vencimiento.lt.${hoy}),` +
+        `and(estado_cuota.is.null,fecha_vencimiento.not.is.null),` +
+        `and(estado_cuota.not.in.(al_dia,vencido,suspendido),fecha_vencimiento.not.is.null)`
+      );
       break;
+
     case "suspendido":
       consulta = consulta.eq("estado_cuota", "suspendido");
       break;
+
     case "sin_vencimiento":
-      consulta = consulta.eq("estado_cuota", "al_dia").is("fecha_vencimiento", null);
+      consulta = consulta
+        .is("fecha_vencimiento", null)
+        .or(
+          "estado_cuota.is.null,estado_cuota.not.in.(vencido,suspendido)"
+        );
       break;
   }
+
 
   const {
     data: socios,

@@ -61,8 +61,11 @@ beforeAll(async () => {
       ('Prueba', 'Otra sede', '99000009',
        '${BELGRANO}', ${PLAN}, ${HOY} - 5, 'vencido'),
 
-      ('Prueba', 'Suspendido sin fecha', '99000010',
-       '${CENTRAL}', ${PLAN}, NULL, 'suspendido');
+             ('Prueba', 'Suspendido sin fecha', '99000010',
+        '${CENTRAL}', ${PLAN}, NULL, 'suspendido'),
+
+       ('Prueba', 'Estado nulo', '99000011',
+        '${CENTRAL}', ${PLAN}, ${HOY} + 10, NULL);
   `);
 }, 30000);
 
@@ -146,7 +149,13 @@ describe("Vista de morosidad - RN-14 y RN-25", () => {
     expect(socio).toBeDefined();
     expect(socio?.dias_atraso).toBeNull();
   });
+    it("incluye socios con estado nulo aunque tengan fecha vigente", async () => {
+    const socio = await consultarMoroso("99000011");
 
+    expect(socio).toBeDefined();
+    expect(socio?.estado_cuota).toBeNull();
+    expect(socio?.dias_atraso).toBe(0);
+  });
   it("nunca devuelve días de atraso negativos", async () => {
     const resultado = await ejecutarComo(
       db,
