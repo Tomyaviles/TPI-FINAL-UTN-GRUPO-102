@@ -22,11 +22,11 @@ Documentos relacionados: [Requerimientos](./Requerimientos.md) · [Casos de Uso]
 | RF-05 | Ficha del socio (ABM) | CU-05, CU-06, CU-08 | RN-08, RN-09, RN-12, RN-13 | 2 | `socios` | `app/socios/`, `components/socios/` | ✅ |
 | RF-06 | Búsqueda y filtro de socios | CU-07 | RN-11 | 2 | `socios` | `app/socios/page.tsx` | ✅ |
 | RF-07 | Gestión de planes | CU-04 | RN-06, RN-07 | 3 | `planes` | `app/planes/`, `components/planes/` | ✅ |
-| RF-08 | Registro de pagos | CU-09 | RN-15, RN-17 | 4 | `pagos` | `components/cobros/`, función `registrar_pago()` | 🟡 |
-| RF-09 | Actualización automática del vencimiento | CU-09 | RN-16 | 4 | `pagos`, `socios` | función `calcular_nuevo_vencimiento()` | 🟡 |
-| RF-10 | Detección de morosidad | CU-10 | RN-14 | 4 | `socios` | vista `v_socios_morosos`, `components/cobros/TablaMoroso.tsx` | 🟡 |
-| RF-11 | Validación de acceso en puerta | CU-11 | RN-14, RN-19, RN-22 | 5 | `socios` | `app/ingreso/` | 🟡 |
-| RF-12 | Registro de asistencia multisede | CU-11, CU-12 | RN-20, RN-21 | 5 | `asistencias` | `app/ingreso/`, políticas `*_asistencias` | 🟡 |
+| RF-08 | Registro de pagos | CU-09 | RN-15, RN-17 | 4 | `pagos` | `components/cobros/`, función `registrar_pago()` | ✅ |
+| RF-09 | Actualización automática del vencimiento | CU-09 | RN-16 | 4 | `pagos`, `socios` | función `calcular_nuevo_vencimiento()` | ✅ |
+| RF-10 | Detección de morosidad | CU-10 | RN-14 | 4 | `socios` | vista `v_socios_morosos`, `components/cobros/TablaMoroso.tsx` | ✅ |
+| RF-11 | Validación de acceso en puerta | CU-11 | RN-14, RN-19, RN-22 | 5 | `socios` | `app/ingreso/`, `components/ingreso/`, función `validar_ingreso()` | ✅ |
+| RF-12 | Registro de asistencia multisede | CU-11, CU-12 | RN-20, RN-21 | 5 | `asistencias` | `app/ingreso/`, función `validar_ingreso()` | ✅ |
 | RF-13 | Credencial / token QR | CU-11 | RN-19 | 5 | `socios` | `app/ingreso/` | ⬜ |
 | RF-14 | Dashboard de métricas | CU-13 | RN-23, RN-24, RN-25 | 6 | `socios`, `pagos`, `planes` | `app/dashboard/`, `lib/metricas.ts` | ✅ |
 
@@ -87,6 +87,6 @@ C = crea · L = lee · M = modifica · B = borra
 ## 6. Cobertura
 
 - Los **14 RF del núcleo** tienen caso de uso, regla de negocio, módulo y tabla asignados.
-- **8 de 14** están implementados; **5** en desarrollo (Cobros e Ingreso) y **1** solo diseñado (RF-13, QR).
+- **13 de 14** están implementados y **1** solo diseñado (RF-13, QR).
 - Los **4 RF deseables** tienen caso de uso y módulo definidos, y quedan fuera del núcleo mínimo.
 - Todas las pantallas del sistema (`src/app/*`) responden a al menos un RF.

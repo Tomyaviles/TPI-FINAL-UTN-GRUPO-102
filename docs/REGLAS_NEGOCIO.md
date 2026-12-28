@@ -53,9 +53,9 @@ Una regla de negocio es una condición del dominio que el sistema tiene que resp
 
 | ID | Regla | Dónde se cumple | RF |
 |---|---|---|---|
-| **RN-19** | Se permite el ingreso solo si el socio existe, su estado es `al_dia` y su fecha de vencimiento no pasó. | App / BD: función de validación (en desarrollo) | RF-11 |
-| **RN-20** | Cada ingreso autorizado se registra con el socio, la **sede donde ocurre** y la fecha y hora exactas. Un ingreso rechazado no se registra. | BD: tabla `asistencias` · política `recepcion_cargar_asistencias` | RF-12 |
-| **RN-21** | Un socio puede entrar a **cualquier sede** de la cadena; la asistencia queda en la sede donde ingresó, no en la de pertenencia. | BD: `asistencias.sede_id` independiente de `socios.sede_id` | RF-12, RNF-06 |
+| **RN-19** | Se permite el ingreso solo si el socio existe, su estado es `al_dia` y su fecha de vencimiento no pasó. | BD: función `validar_ingreso()` | RF-11 |
+| **RN-20** | Cada ingreso autorizado se registra con el socio, la **sede donde ocurre** y la fecha y hora exactas. Un ingreso rechazado no se registra. | BD: `validar_ingreso()` registra la asistencia solo si el ingreso es válido | RF-12 |
+| **RN-21** | Un socio puede entrar a **cualquier sede** de la cadena; la asistencia queda en la sede donde ingresó, no en la de pertenencia. | BD: `validar_ingreso()` busca en todas las sedes y guarda la sede de recepción | RF-12, RNF-06 |
 | **RN-22** | La validación en puerta no debe requerir más de 2 acciones del recepcionista. | UI: pantalla `/ingreso` | RNF-08 |
 
 ## 6. Indicadores

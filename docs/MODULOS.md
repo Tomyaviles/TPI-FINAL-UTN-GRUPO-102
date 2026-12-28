@@ -24,8 +24,8 @@ El sistema se organiza en módulos funcionales, cada uno alineado a un actor o p
 | **1** | **Autenticación y Roles** | Inicio de sesión y permisos diferenciados por rol, usando Supabase Auth. | Todos | `auth.users`, `perfiles` | RF-01 a RF-03 | Implementado |
 | **2** | **Gestión de Socios y Sedes** | Alta, baja, modificación y consulta de socios; vinculación a sede; búsqueda por DNI/nombre/estado. | Administrador, Recepción, Profesor (lectura) | `sedes`, `socios` | RF-04 a RF-06 | Implementado |
 | **3** | **Planes y Membresías** | Definición de planes, precios y duración de vigencia. | Administrador | `planes` | RF-07 | Implementado |
-| **4** | **Cobros y Estado de Cuenta** | Registro de pagos, cálculo automático de vencimiento y detección de morosos. | Administrador, Recepción | `pagos`, `socios` | RF-08 a RF-10 | En desarrollo |
-| **5** | **Control de Ingreso y Asistencia** | Verificación en tiempo real del estado de membresía al ingresar; registro de asistencia; token/QR de acceso. | Recepción, Profesor (lectura), Socio | `asistencias`, `socios` | RF-11 a RF-13 | En desarrollo |
+| **4** | **Cobros y Estado de Cuenta** | Registro de pagos, cálculo automático de vencimiento y detección de morosos. | Administrador, Recepción | `pagos`, `socios` | RF-08 a RF-10 | Implementado |
+| **5** | **Control de Ingreso y Asistencia** | Verificación en tiempo real del estado de membresía al ingresar; registro de asistencia; token/QR de acceso. | Recepción, Profesor (lectura), Socio | `asistencias`, `socios` | RF-11 a RF-13 | Implementado, sin QR (RF-13) |
 | **6** | **Panel de Control (Dashboard)** | Indicadores de gestión: socios activos, cobranza del mes, morosidad. | Administrador | `socios`, `pagos`, `planes` | RF-14 | Implementado |
 
 ---
