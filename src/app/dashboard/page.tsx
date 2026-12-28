@@ -407,71 +407,49 @@ export default async function DashboardPage({
             </div>
 
             {/* DATOS ACCESIBLES DEL GRÁFICO */}
-            <dl className="space-y-5">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <dt className="font-semibold text-ui-text">
-                    Socios activos
-                  </dt>
 
-                  <dd className="font-bold text-ui-success">
-                    {activos} (
-                    {formatoPorcentaje.format(
-                      porcentajeActivos
-                    )}%)
-                  </dd>
-                </div>
+<dl className="space-y-5">
+  {/* Socios activos */}
+  <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2">
+    <dt className="font-semibold text-ui-text">
+      Socios activos
+    </dt>
 
-                <div
-                  aria-hidden="true"
-                  className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"
-                >
-                  <div
-                    className="h-full rounded-full bg-ui-success"
-                    style={{
-                      width: `${porcentajeActivos}%`,
-                    }}
-                  />
-                </div>
-              </div>
+    <dd className="text-right font-bold text-ui-success">
+      {activos} (
+      {formatoPorcentaje.format(porcentajeActivos)}%)
 
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <dt className="font-semibold text-ui-text">
-                    Socios morosos
-                  </dt>
+      <span
+        aria-hidden="true"
+        className="col-span-2"
+      />
+    </dd>
+  </div>
 
-                  <dd className="font-bold text-ui-error">
-                    {morosos.cantidad} (
-                    {formatoPorcentaje.format(
-                      porcentajeMorosos
-                    )}%)
-                  </dd>
-                </div>
+  {/* Socios morosos */}
+  <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2">
+    <dt className="font-semibold text-ui-text">
+      Socios morosos
+    </dt>
 
-                <div
-                  aria-hidden="true"
-                  className="mt-2 h-3 overflow-hidden rounded-full bg-slate-200"
-                >
-                  <div
-                    className="h-full rounded-full bg-ui-error"
-                    style={{
-                      width: `${porcentajeMorosos}%`,
-                    }}
-                  />
-                </div>
-              </div>
+    <dd className="text-right font-bold text-ui-error">
+      {morosos.cantidad} (
+      {formatoPorcentaje.format(porcentajeMorosos)}%)
+    </dd>
+  </div>
 
-              <div className="flex justify-between gap-3 border-t border-slate-200 pt-4">
-                <dt className="font-semibold text-ui-text">
-                  Total de socios
-                </dt>
+  {/* Total de socios */}
+  <div className="flex justify-between gap-3 border-t border-ui-border pt-4">
+    <dt className="font-semibold text-ui-text">
+      Total de socios
+    </dt>
 
-                <dd className="text-xl font-bold text-ui-text">
-                  {totalSocios}
-                </dd>
-              </div>
-            </dl>
+    <dd className="text-xl font-bold text-ui-text">
+      {totalSocios}
+    </dd>
+  </div>
+</dl>
+
           </div>
         )}
 
