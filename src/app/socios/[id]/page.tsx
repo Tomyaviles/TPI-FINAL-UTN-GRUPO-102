@@ -1,5 +1,4 @@
 
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requerirRol } from "@/lib/auth";
@@ -99,12 +98,17 @@ export default async function DetalleSocioPage({
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       {/* Encabezado */}
       <header>
-        <Link
+        {/* INC-002: navegación nativa como alternativa al fallo de retorno. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/socios"
-          className="text-sm font-medium text-ui-primary hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-ui-primary hover:underline"
         >
-          ← Volver a socios
-        </Link>
+          <span aria-hidden="true" className="mr-2">
+            &larr;
+          </span>
+          Volver a socios
+        </a>
 
         <h1 className="mt-4 text-3xl font-bold text-slate-900">
           {nombreCompleto}

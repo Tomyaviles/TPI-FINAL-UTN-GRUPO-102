@@ -62,6 +62,7 @@ export default function Sidebar({ nombre, rol }: SidebarProps) {
               <li key={s.href}>
                 <Link
                   href={s.href}
+                  prefetch={s.href === "/socios" ? false : undefined}
                   aria-current={activa ? "page" : undefined}
                   className={`flex min-h-11 items-center
                     justify-between gap-2 rounded-lg
