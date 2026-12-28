@@ -1,4 +1,4 @@
-Explicación de Relaciones entre Entidades
+﻿Explicación de Relaciones entre Entidades
 sedes 1 ─── N socios (Una sede tiene muchos socios)
 
 Clave foránea: socios.sede_id ➔ sedes.id
@@ -115,8 +115,21 @@ sede_id (UUID, FK, opcional): Sede donde trabaja; NULL para el administrador.
 ⚙️ Reglas de Negocio Integradas en el Esquema
 Validación de Ingreso en Puerta: Para dar paso en recepción no hace falta calcular dinámicamente todo el historial de pagos. La API consulta directamente las columnas estado_cuota y fecha_vencimiento de la tabla socios.
 
-Identificación de Morosos: Si fecha_vencimiento < fecha actual, el sistema pasa el estado_cuota a 'vencido', denegando el acceso y habilitando el envío de avisos automáticos de cobro.
+Identificación de Morosos: El estado efectivo se calcula según el estado persistido y la fecha de vencimiento. No se modifica automáticamente el estado almacenado por el paso del tiempo. Los avisos automáticos permanecen pendientes.
 
 Acceso Móvil Opcional: La columna user_id de la tabla socios es opcional (acepta valores NULL). Esto permite que un recepcionista dé de alta a un socio de forma inmediata sin obligarlo a crear una cuenta o correo en el momento.
 
 Control de Acceso por Rol: Cada usuario que inicia sesión tiene un registro en perfiles con su rol. El sistema consulta ese rol para decidir qué pantallas mostrar y qué operaciones permitir (por ejemplo, solo el administrador puede crear planes o ver el dashboard).
+
+## Ampliacion de pagos y membresias
+
+- operacion_id: UUID opcional para reconocer reintentos.
+- vencimiento_resultante: DATE opcional.
+- Ambos atributos conservan las relaciones existentes.
+- El pago y la renovacion son operaciones atomicas.
+- Los estados efectivos incluyen vence_hoy y sin_vencimiento.
+- El ingreso se valida mediante DNI.
+- Solo los ingresos autorizados generan asistencias.
+- Se permite el ingreso de socios habilitados en distintas sedes.
+
+Las migraciones pendientes deben verificarse en Supabase.

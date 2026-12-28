@@ -57,6 +57,8 @@ classDiagram
         +DateTime fechaPago
         +int periodoMes
         +int periodoAnio
+        +UUID operacionId
+        +Date vencimientoResultante
         +registrar()
     }
 
@@ -120,33 +122,39 @@ classDiagram
 
 ```mermaid
 sequenceDiagram
-    actor R as Recepción
+    actor R as Admin / Recepción
     participant UI as Pantalla Cobros
+    participant F as registrar_pago_idempotente()
     participant DB as Supabase (PostgreSQL)
-    participant F as registrar_pago()
 
     R->>UI: escribe DNI / nombre
-    UI->>DB: SELECT socios (con su plan)
-    Note over DB: RLS: solo socios de la sede de Recepción
+    UI->>DB: rpc buscar_socios_cobros()
+    Note over DB: RLS según rol y sede
     DB-->>UI: socios encontrados
     R->>UI: selecciona socio
-    UI-->>R: vencimiento actual + monto sugerido (precio del plan)
-    R->>UI: confirma monto y método de pago
-    UI->>F: rpc(socio, monto, método, mes, año)
+    UI-->>R: vencimiento actual y monto sugerido
+    R->>UI: revisa y confirma el pago
+    UI->>UI: generar y conservar UUID de operación
+    UI->>F: rpc(operacion_id, socio, monto, método, mes, año)
     activate F
-    F->>F: calcular_nuevo_vencimiento(socio)
-    F->>DB: INSERT pagos
-    F->>DB: UPDATE socios (vencimiento, 'al_dia')
-    alt todo OK
-        F-->>UI: success + nueva fecha
-        UI-->>R: "Pago registrado"
-        UI->>DB: SELECT v_socios_morosos
-        DB-->>UI: morosos actualizados
-    else error
-        F-->>UI: error (se revierte todo)
-        UI-->>R: mensaje de error
+    F->>F: validar rol y datos
+    F->>DB: bloquear operación y socio
+    F->>DB: buscar pago por operacion_id
+    alt operación ya registrada
+        F->>F: verificar coincidencia de datos
+        F-->>UI: resultado original sin duplicar pago
+    else operación nueva
+        F->>F: calcular_nuevo_vencimiento(socio)
+        F->>DB: INSERT pago con UUID y vencimiento resultante
+        F->>DB: UPDATE socio y estado al_dia
+        F-->>UI: confirmación y nueva fecha
     end
     deactivate F
+    UI-->>R: resultado del cobro
+    UI->>DB: consultar v_socios_morosos
+    DB-->>UI: listado actualizado
+    Note over UI,DB: Ante error SQL se revierte la transacción
+    Note over UI,F: Un reintento conserva el mismo UUID
 ```
 
 ### 2.2. Validar ingreso en puerta (CU-11)
@@ -154,31 +162,32 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor S as Socio
-    actor R as Recepción
+    actor R as Admin / Recepción
     participant UI as Pantalla Ingreso
+    participant F as validar_ingreso()
     participant DB as Supabase (PostgreSQL)
 
-    S->>R: da su DNI / muestra QR
-    R->>UI: ingresa DNI (acción 1)
-    UI->>DB: buscar socio por DNI
-    Note over DB: RLS + índice UNIQUE en dni (RNF-01 ≤ 500 ms)
-    alt no existe
-        DB-->>UI: sin resultados
-        UI-->>R: 🔴 "Socio no encontrado"
-    else existe
-        DB-->>UI: socio (estado, vencimiento)
-        alt al_dia y vencimiento >= hoy
-            UI->>DB: INSERT asistencias (socio, sede de recepción, ahora)
-            UI-->>R: 🟢 "Acceso permitido"
-            R-->>S: puede pasar
-        else vencido o suspendido
-            UI-->>R: 🔴 "Acceso denegado" + motivo
-            R-->>S: debe regularizar la cuota
-            opt cobrar en el momento (acción 2)
-                R->>UI: ir a Cobros (CU-09)
-            end
+    S->>R: proporciona su DNI
+    R->>UI: ingresa DNI y confirma
+    UI->>F: rpc(dni, sede_id)
+    activate F
+    F->>F: validar rol y determinar sede
+    Note over F: Recepción utiliza su sede asignada
+    F->>DB: buscar socio por DNI
+    alt socio inexistente
+        F-->>UI: ingreso denegado y motivo
+    else socio encontrado
+        DB-->>F: estado y vencimiento
+        alt al_dia y vencimiento vigente
+            F->>DB: INSERT asistencia
+            F-->>UI: ingreso permitido
+        else cuota no habilitada
+            F-->>UI: ingreso denegado y motivo
         end
     end
+    deactivate F
+    UI-->>R: mostrar resultado mediante texto y color
+    R-->>S: informar resultado
 ```
 
 ### 2.3. Registrar socio (CU-05)
@@ -216,52 +225,82 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    A([Inicio: llega el socio]) --> B[Recepción ingresa DNI o escanea QR]
-    B --> C{¿Existe el socio?}
-    C -- No --> D[Mostrar cartel rojo:<br/>Socio no encontrado]
-    D --> Z([Fin])
-    C -- Sí --> E{¿Estado = suspendido?}
-    E -- Sí --> F[Mostrar cartel rojo:<br/>Socio suspendido]
-    F --> Z
-    E -- No --> G{¿Vencimiento >= hoy<br/>y estado al_dia?}
-    G -- No --> H[Mostrar cartel rojo:<br/>Cuota vencida]
-    H --> I{¿Paga en el momento?}
-    I -- Sí --> J[Registrar pago - CU-09]
-    J --> K
-    I -- No --> Z
-    G -- Sí --> K[Mostrar cartel verde:<br/>Acceso permitido]
-    K --> L[Registrar asistencia<br/>socio + sede + fecha/hora]
-    L --> Z
+    A([Inicio: llega el socio]) --> B[Ingresar DNI]
+    B --> C[Ejecutar validar_ingreso]
+    C --> D{¿Rol y sede autorizados?}
+    D -- No --> E[Mostrar error de autorización]
+    E --> Z([Fin])
+    D -- Sí --> F{¿Existe el socio?}
+    F -- No --> G[Informar socio no encontrado]
+    G --> Z
+    F -- Sí --> H{¿Estado al_dia y vencimiento vigente?}
+    H -- No --> I[Mostrar acceso denegado y motivo]
+    I --> J{¿Regulariza la cuota?}
+    J -- No --> Z
+    J -- Sí --> K[Registrar pago CU-09]
+    K --> B
+    H -- Sí --> L[Registrar asistencia en base de datos]
+    L --> M[Mostrar acceso permitido]
+    M --> Z
 ```
 
 ### 3.2. Registro de pago y renovación (CU-09)
 
 ```mermaid
 flowchart TD
-    A([Inicio]) --> B[Buscar socio por DNI o nombre]
+    A([Inicio]) --> B[Buscar socio]
     B --> C{¿Se encontró?}
     C -- No --> B
     C -- Sí --> D[Seleccionar socio]
-    D --> E[Sistema propone monto = precio del plan]
-    E --> F[Operador confirma monto y método de pago]
-    F --> G[Registrar pago con período mes/año]
-    G --> H[Calcular nuevo vencimiento<br/>+ duración del plan]
-    H --> I[Socio pasa a al_dia]
-    I --> J{¿Se guardó todo?}
-    J -- No --> K[Revertir y mostrar error]
-    K --> Z([Fin])
-    J -- Sí --> L[Mostrar confirmación<br/>y actualizar morosos]
-    L --> Z
+    D --> E[Proponer monto según plan]
+    E --> F[Revisar y confirmar datos]
+    F --> G[Generar y conservar UUID de operación]
+    G --> H[Ejecutar cobro idempotente]
+    H --> I{¿Operación ya registrada?}
+    I -- Sí --> J[Validar datos y recuperar resultado original]
+    I -- No --> K[Calcular nuevo vencimiento]
+    K --> L[Registrar pago y actualizar membresía]
+    J --> M{¿Resultado exitoso?}
+    L --> M
+    M -- Sí --> N[Mostrar confirmación y actualizar morosos]
+    M -- No --> O[Informar error y conservar operación pendiente]
+    O --> P{¿Reintentar?}
+    P -- Sí --> H
+    P -- No --> Z([Fin])
+    N --> Z
 ```
 
-### 3.3. Ciclo de vida del estado de cuota
+### 3.3. Ciclo de vida del estado efectivo de cuota
 
 ```mermaid
 stateDiagram-v2
-    [*] --> al_dia : alta del socio
-    al_dia --> vencido : pasa la fecha de vencimiento
+    [*] --> sin_vencimiento : alta sin fecha de vencimiento
+    [*] --> al_dia : alta con membresía vigente
+    sin_vencimiento --> al_dia : registra pago
+    al_dia --> vence_hoy : llega la fecha de vencimiento
+    vence_hoy --> vencido : pasa la fecha de vencimiento
+    vence_hoy --> al_dia : registra pago
     vencido --> al_dia : registra pago
     al_dia --> suspendido : admin suspende
+    vence_hoy --> suspendido : admin suspende
     vencido --> suspendido : admin suspende
-    suspendido --> al_dia : registra pago o admin reactiva
+    sin_vencimiento --> suspendido : admin suspende
+    suspendido --> al_dia : registra pago válido
 ```
+
+**Aclaraciones:**
+
+- El diagrama representa estados efectivos de la membresía.
+- Los estados persistidos son al_dia, vencido y suspendido.
+- vence_hoy y sin_vencimiento se calculan a partir de los datos.
+- Los cambios derivados del calendario no implican necesariamente
+  una actualización automática de la columna estado_cuota.
+- Los estados nulos o no reconocidos no habilitan el ingreso.
+- El control de ingreso implementado utiliza DNI. El QR queda
+  fuera del flujo actualmente implementado.
+- Los atributos operacionId y vencimientoResultante de Pago son
+  opcionales para mantener la compatibilidad con pagos históricos.
+- La idempotencia protege los reintentos que conservan el mismo
+  identificador de operación.
+- Los diagramas describen la versión integrada; el despliegue
+  de las migraciones pendientes todavía debe verificarse.

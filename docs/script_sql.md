@@ -137,3 +137,23 @@ CREATE TABLE perfiles (
   -- Fecha de creación del perfil
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+## Actualizacion del esquema
+
+El SQL anterior representa el diseno original.
+No debe ejecutarse sobre una base existente.
+
+La migracion 20261223213000_idempotencia_cobros.sql incorpora:
+
+- operacion_id: UUID opcional para identificar reintentos.
+- vencimiento_resultante: DATE opcional.
+- Indice unico parcial ux_pagos_operacion_id.
+- Funcion registrar_pago_idempotente.
+
+El pago y la renovacion se realizan de forma atomica.
+Los pagos historicos conservan su compatibilidad.
+
+Las migraciones de supabase/migrations son la fuente de implementacion.
+Consultar ESQUEMA_BD.md para el esquema actualizado.
+No ejecutar seed.sql sobre la base compartida.
+Las migraciones pendientes requieren validacion en Supabase.

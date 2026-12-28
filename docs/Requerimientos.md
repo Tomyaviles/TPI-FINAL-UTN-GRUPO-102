@@ -30,15 +30,15 @@ Documentos relacionados: [Casos de Uso](./CASOS_DE_USO.md) · [Reglas de Negocio
 
 ## Módulo 4: Cobros y Estado de Cuenta
 
-* RF-08 (Registro de Transacciones): El sistema debe registrar las transacciones de cobro de cuotas, asociando el socio, monto abonado, método de pago ('efectivo', 'transferencia', 'mercadopago') y período correspondiente (mes y año).
-* RF-09 (Actualización Automática de Vencimiento): Al registrar un pago exitoso, el sistema debe recalcular automáticamente la fecha_vencimiento y actualizar el estado_cuota del socio a 'al_dia'. 
-* RF-10 (Detección de Morosidad): El sistema debe identificar como moroso a todo socio cuya fecha actual supere su fecha_vencimiento, o que tenga el estado_cuota 'vencido' o 'suspendido', y mostrarlo en un listado con los días de atraso. 
+* RF-08 (Registro de Transacciones): El sistema debe registrar el socio, importe, método de pago y período correspondiente. Debe validar los datos y evitar duplicaciones por reintentos de una misma operación.
+* RF-09 (Actualización Automática de Vencimiento): El registro del pago y la renovación de la membresía deben realizarse de forma atómica, utilizando la duración del plan contratado.
+* RF-10 (Detección de Morosidad): El sistema debe identificar socios con cuota vencida, suspendida, estado nulo o no reconocido, o fecha de vencimiento ausente o anterior a hoy.
 
 
 ## Módulo 5: Control de Ingreso y Asistencia
 
-* RF-11 (Validación de Acceso en Puerta): El sistema debe verificar en tiempo real el estado administrativo del socio (estado_cuota == 'al_dia') antes de autorizar el ingreso en el punto de acceso.   
-* RF-12 (Registro de Asistencia Multisede): El sistema debe registrar cada evento de ingreso almacenando el socio, la sede física donde ocurre la validación y la fecha y hora exacta (fecha_hora).   
+* RF-11 (Validación de Acceso en Puerta): El sistema debe validar mediante DNI la existencia del socio, su estado al_dia y su fecha de vencimiento vigente antes de autorizar el ingreso.
+* RF-12 (Registro de Asistencia Multisede): El sistema debe registrar cada ingreso autorizado con el socio, la sede física donde ocurre y la fecha y hora. Los ingresos rechazados no generan asistencias.
 * RF-13 (Generación de Credencial/Token): El sistema debe permitir la emisión de un token o código QR de acceso dinámico para la validación de entrada.
 
 
@@ -91,3 +91,22 @@ Documentos relacionados: [Casos de Uso](./CASOS_DE_USO.md) · [Reglas de Negocio
 
 
 
+
+
+## Estado de implementación
+
+La versión integrada incluye los requerimientos RF-01 a RF-12
+y RF-14 a nivel de código.
+
+RF-13 (credencial o token QR) permanece pendiente.
+El control de ingreso actualmente implementado utiliza DNI.
+
+RF-15 a RF-18 corresponden a funcionalidades futuras.
+
+Los objetivos cuantitativos de rendimiento, disponibilidad
+y seguridad requieren evidencia específica de verificación.
+La existencia de una implementación no demuestra por sí sola
+el cumplimiento de dichos objetivos.
+
+El despliegue de las migraciones pendientes debe verificarse
+antes de considerar finalizada la integración.

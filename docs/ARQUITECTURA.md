@@ -154,7 +154,11 @@ La lógica que tiene que ser atómica se resuelve en la base con funciones SQL:
 | `mi_rol()`, `mi_sede()` | Devuelven el rol y la sede del usuario logueado. Las usan las políticas RLS. |
 | `es_admin()` | Indica si el usuario logueado es administrador. |
 | `registrar_pago(...)` | Inserta el pago y actualiza el vencimiento y el estado del socio en una sola transacción. |
-| `v_socios_morosos` (vista) | Lista los socios con cuota vencida y los días de atraso. |
+| `registrar_pago_idempotente()` | Registra pagos y reconoce reintentos con el mismo UUID de operación. |
+| `calcular_nuevo_vencimiento()` | Calcula la renovación según el plan y la fecha vigente. |
+| `buscar_socios_cobros()` | Busca socios respetando las políticas RLS. |
+| `validar_ingreso()` | Valida el ingreso mediante DNI y registra asistencias autorizadas. |
+| `v_socios_morosos` (vista) | Identifica socios morosos según su estado efectivo y vencimiento. |
 
 ## 9. Despliegue
 
@@ -189,3 +193,68 @@ flowchart LR
 | Dependencia de Supabase | El esquema es PostgreSQL estándar y está versionado en migraciones; se puede llevar a otro servidor PostgreSQL. |
 | Pausa del proyecto por inactividad (plan gratuito) | Uso semanal de la app publicada y respaldo del esquema en el repositorio. |
 | Uso indebido de la clave secreta | Solo se usa en `lib/supabase/admin.ts`, en el servidor, y no se commitea (`.env.local` está en `.gitignore`). |
+
+
+## 12. Integración final
+
+### 12.1. Consistencia de cobros
+
+El flujo actualizado utiliza registrar_pago_idempotente().
+
+Cada operación conserva un UUID para reconocer reintentos.
+La tabla pagos incorpora operacion_id y vencimiento_resultante,
+ambos opcionales para mantener la compatibilidad histórica.
+
+Un índice único parcial evita repetir el identificador.
+El pago y la renovación se realizan en una misma transacción.
+
+Los bloqueos de base de datos protegen la consistencia de las
+operaciones. La idempotencia no evita pagos independientes
+con identificadores diferentes.
+
+### 12.2. Estado de las membresías
+
+El archivo src/lib/estado-cuota.ts centraliza el cálculo
+del estado efectivo de las membresías.
+
+Los módulos de socios, cobros, ingreso y dashboard utilizan
+criterios equivalentes de vigencia y morosidad.
+
+La fecha de referencia corresponde a la zona horaria
+America/Argentina/Buenos_Aires.
+
+### 12.3. Seguridad del ingreso multisede
+
+La función validar_ingreso utiliza SECURITY DEFINER para
+permitir la validación de socios de distintas sedes.
+
+La función comprueba explícitamente el rol del operador
+y determina la sede donde se registra la asistencia.
+
+Recepción utiliza su sede asignada y Administración
+selecciona la sede correspondiente.
+
+Los ingresos rechazados no generan asistencias.
+
+### 12.4. Accesibilidad y experiencia de usuario
+
+Se incorporaron mejoras de contraste, foco visible,
+navegación por teclado, etiquetas accesibles, mensajes
+de estado y adaptación a diferentes tamaños de pantalla.
+
+Estas mejoras no constituyen una certificación WCAG.
+
+### 12.5. Verificación y despliegue
+
+La versión integrada local cuenta con 290 pruebas
+automatizadas aprobadas en 14 archivos.
+
+Las migraciones deben revisarse y aplicarse de manera
+controlada antes de publicar la versión integrada.
+
+Los datos de prueba no deben cargarse sobre la base
+compartida de producción.
+
+El respaldo de Git no sustituye un respaldo de PostgreSQL.
+
+El QR permanece pendiente de implementación.

@@ -20,15 +20,15 @@ Documentos relacionados: [Requerimientos](./Requerimientos.md) · [Casos de Uso]
 | RF-03 | Alta de socio sin cuenta | CU-05 | RN-10 | 2 | `socios.user_id` | `app/socios/actions.ts` | ✅ |
 | RF-04 | Gestión de sedes | CU-03 | RN-04, RN-05 | 2 | `sedes` | `app/sedes/` | ✅ |
 | RF-05 | Ficha del socio (ABM) | CU-05, CU-06, CU-08 | RN-08, RN-09, RN-12, RN-13 | 2 | `socios` | `app/socios/`, `components/socios/` | ✅ |
-| RF-06 | Búsqueda y filtro de socios | CU-07 | RN-11 | 2 | `socios` | `app/socios/page.tsx` | ✅ |
+| RF-06 | Búsqueda y filtro de socios | CU-07 | RN-11, RN-13 | 2 | `socios` | `app/socios/page.tsx`, `lib/estado-cuota.ts` | ✅ |
 | RF-07 | Gestión de planes | CU-04 | RN-06, RN-07 | 3 | `planes` | `app/planes/`, `components/planes/` | ✅ |
-| RF-08 | Registro de pagos | CU-09 | RN-15, RN-17 | 4 | `pagos` | `components/cobros/`, función `registrar_pago()` | ✅ |
-| RF-09 | Actualización automática del vencimiento | CU-09 | RN-16 | 4 | `pagos`, `socios` | función `calcular_nuevo_vencimiento()` | ✅ |
-| RF-10 | Detección de morosidad | CU-10 | RN-14 | 4 | `socios` | vista `v_socios_morosos`, `components/cobros/TablaMoroso.tsx` | ✅ |
-| RF-11 | Validación de acceso en puerta | CU-11 | RN-14, RN-19, RN-22 | 5 | `socios` | `app/ingreso/`, `components/ingreso/`, función `validar_ingreso()` | ✅ |
-| RF-12 | Registro de asistencia multisede | CU-11, CU-12 | RN-20, RN-21 | 5 | `asistencias` | `app/ingreso/`, función `validar_ingreso()` | ✅ |
-| RF-13 | Credencial / token QR | CU-11 | RN-19 | 5 | `socios` | `app/ingreso/` | ⬜ |
-| RF-14 | Dashboard de métricas | CU-13 | RN-23, RN-24, RN-25 | 6 | `socios`, `pagos`, `planes` | `app/dashboard/`, `lib/metricas.ts` | ✅ |
+| RF-08 | Registro de pagos | CU-09 | RN-15, RN-17, RN-26 | 4 | `pagos` | `components/cobros/`, `registrar_pago_idempotente()` | ✅ |
+| RF-09 | Actualización automática del vencimiento | CU-09 | RN-16, RN-26, RN-27, RN-28 | 4 | `pagos`, `socios` | `registrar_pago_idempotente()`, `calcular_nuevo_vencimiento()` | ✅ |
+| RF-10 | Detección de morosidad | CU-10 | RN-14, RN-28 | 4 | `socios`, `planes`, `sedes` | `v_socios_morosos`, `lib/estado-cuota.ts`, `TablaMoroso.tsx` | ✅ |
+| RF-11 | Validación de acceso mediante DNI | CU-11 | RN-14, RN-19, RN-22, RN-28 | 5 | `socios` | `app/ingreso/`, `components/ingreso/`, `validar_ingreso()` | ✅ |
+| RF-12 | Registro de asistencia multisede | CU-11, CU-12 | RN-20, RN-21 | 5 | `asistencias` | `app/ingreso/`, `validar_ingreso()` | ✅ |
+| RF-13 | Credencial / token QR | CU-11 | RN-19 | 5 | `socios` | Pendiente de implementación | ⬜ |
+| RF-14 | Dashboard de métricas | CU-13 | RN-23, RN-24, RN-25, RN-28 | 6 | `socios`, `pagos`, `planes` | `app/dashboard/`, `lib/metricas.ts`, `lib/estado-cuota.ts` | ✅ |
 
 ## 2. Requerimientos funcionales — deseables
 
@@ -67,7 +67,7 @@ Documentos relacionados: [Requerimientos](./Requerimientos.md) · [Casos de Uso]
 | CU-08 Suspender socio | ✔ | | | |
 | CU-09 Registrar pago | ✔ | ✔ (su sede) | | |
 | CU-10 Consultar morosos | ✔ | ✔ (su sede) | | |
-| CU-11 Validar ingreso | ✔ | ✔ (su sede) | | ✔ (presenta DNI/QR) |
+| CU-11 Validar ingreso | ✔ | ✔ (sede de ingreso) | | ✔ (presenta DNI) |
 | CU-12 Consultar asistencias | ✔ | | ✔ (su sede) | |
 | CU-13 Ver dashboard | ✔ | | | |
 
@@ -90,3 +90,41 @@ C = crea · L = lee · M = modifica · B = borra
 - **13 de 14** están implementados y **1** solo diseñado (RF-13, QR).
 - Los **4 RF deseables** tienen caso de uso y módulo definidos, y quedan fuera del núcleo mínimo.
 - Todas las pantallas del sistema (`src/app/*`) responden a al menos un RF.
+
+
+## 7. Evidencia de pruebas automatizadas
+
+| Área | Archivo de pruebas | Casos aprobados |
+|---|---|---:|
+| Búsqueda de socios | busqueda-socios.test.ts | 25 |
+| Atomicidad de cobros | cobros-atomicidad.test.ts | 3 |
+| Idempotencia de cobros | cobros-idempotencia.test.ts | 30 |
+| Estados de cuota | estado-cuota.test.ts | 12 |
+| Métricas | metricas.test.ts | 11 |
+| Validaciones de cobros | validaciones-cobros.test.ts | 51 |
+| Operaciones de cobro | operaciones-cobros.test.ts | 35 |
+| Respuestas idempotentes | respuestas-idempotentes.test.ts | 20 |
+| Menú y navegación | menu.test.ts | 5 |
+| Socios | socios.test.ts | 11 |
+| Morosidad | morosidad.test.ts | 21 |
+| Control de ingreso | ingreso.test.ts | 16 |
+| Cobros | cobros.test.ts | 30 |
+| Permisos | permisos-base.test.ts | 20 |
+| **Total** | **14 archivos** | **290** |
+
+### Resultado de la integración local
+
+- TypeScript: sin errores informados.
+- ESLint: sin errores informados.
+- Vitest: 290 de 290 pruebas aprobadas.
+- Commit de referencia: fd2034c.
+- Fecha de verificación: 28/12/2026.
+
+El estado Implementado indica disponibilidad del código
+en la versión integrada local.
+
+Las pruebas automatizadas no sustituyen la validación
+funcional sobre Supabase ni acreditan por sí solas todos
+los requerimientos no funcionales.
+
+RF-13 continúa pendiente.
