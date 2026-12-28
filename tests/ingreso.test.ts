@@ -81,7 +81,20 @@ describe("quién puede entrar (RN-19)", () => {
     const r = await validar("recepcion", DNI.maria, { antes });
     expect(r).toMatchObject({ permitido: false, motivo: "La cuota figura como vencida." });
   });
+    it("un socio con estado nulo no entra aunque tenga fecha vigente", async () => {
+    const antes = `
+      UPDATE socios
+      SET estado_cuota = NULL,
+          fecha_vencimiento = ${hoyEnArgentina} + 30
+      WHERE id = '${MARIA}'
+    `;
 
+    const r = await validar("recepcion", DNI.maria, { antes });
+
+    expect(r.permitido).toBe(false);
+    expect(r.motivo).toBe("La cuota figura como vencida.");
+    expect(r.asistencias).toEqual([]);
+  });
   it("un DNI que no existe no entra", async () => {
     const r = await validar("recepcion", "99999999");
     expect(r).toMatchObject({ permitido: false, motivo: "No hay ningún socio con ese DNI." });

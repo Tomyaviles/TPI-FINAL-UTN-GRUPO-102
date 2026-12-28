@@ -46,7 +46,7 @@ BEGIN
     v_motivo := 'El socio no tiene ninguna cuota paga.';
   ELSIF v_socio.fecha_vencimiento < v_hoy THEN
     v_motivo := 'La cuota está vencida.';
-  ELSIF v_socio.estado_cuota <> 'al_dia' THEN
+  ELSIF v_socio.estado_cuota IS DISTINCT FROM 'al_dia' THEN
     v_motivo := 'La cuota figura como vencida.';
   END IF;
 
