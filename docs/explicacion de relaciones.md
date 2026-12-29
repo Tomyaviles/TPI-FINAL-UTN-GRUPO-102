@@ -1,4 +1,4 @@
-﻿Explicación de Relaciones entre Entidades
+Explicación de Relaciones entre Entidades
 sedes 1 ─── N socios (Una sede tiene muchos socios)
 
 Clave foránea: socios.sede_id ➔ sedes.id
@@ -39,7 +39,7 @@ auth.users 1 ─── 1 perfiles (Cada usuario del sistema tiene un perfil)
 
 Clave foránea: perfiles.id ➔ auth.users.id
 
-Descripción: Supabase Auth guarda el email y la contraseña; la tabla perfiles completa esa información con el rol del usuario, que define a qué pantallas y acciones tiene acceso.
+Descripción: Supabase Auth administra la identidad y las credenciales, almacenando las contraseñas mediante hashes; la tabla perfiles completa esa información con el rol del usuario, que define a qué pantallas y acciones tiene acceso.
 
 📑 Detalle de Tablas y Entidades
 1. sedes
@@ -67,7 +67,7 @@ Tabla principal de clientes del gimnasio.
 
 id (UUID, PK): Identificador del socio.
 
-user_id (UUID, FK, opcional): Relación con auth.users de Supabase para acceso a la App Móvil.
+user_id (UUID, opcional): Identificador previsto para vincular al socio con una cuenta de Supabase Auth. El portal móvil permanece pendiente.
 
 sede_id (UUID, FK): Sede a la que pertenece el socio.
 
@@ -132,4 +132,9 @@ Control de Acceso por Rol: Cada usuario que inicia sesión tiene un registro en 
 - Solo los ingresos autorizados generan asistencias.
 - Se permite el ingreso de socios habilitados en distintas sedes.
 
-Las migraciones pendientes deben verificarse en Supabase.
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+Las pruebas SQL posteriores utilizaron transacciones con
+ROLLBACK. No se detectaron socios ni planes temporales
+después de finalizar las verificaciones.

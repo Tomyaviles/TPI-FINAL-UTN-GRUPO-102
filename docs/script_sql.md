@@ -156,4 +156,14 @@ Los pagos historicos conservan su compatibilidad.
 Las migraciones de supabase/migrations son la fuente de implementacion.
 Consultar ESQUEMA_BD.md para el esquema actualizado.
 No ejecutar seed.sql sobre la base compartida.
-Las migraciones pendientes requieren validacion en Supabase.
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+No volver a ejecutar las migraciones ya instaladas sin
+revisar previamente el estado de la base y su historial.
+
+La aplicación mediante SQL Editor no registra automáticamente
+las migraciones en el historial administrado por la CLI.
+
+No ejecutar seed.sql ni db push indiscriminadamente
+sobre la base de datos compartida.

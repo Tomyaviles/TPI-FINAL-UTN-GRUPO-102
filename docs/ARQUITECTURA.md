@@ -249,8 +249,18 @@ Estas mejoras no constituyen una certificación WCAG.
 La versión integrada local cuenta con 290 pruebas
 automatizadas aprobadas en 14 archivos.
 
-Las migraciones deben revisarse y aplicarse de manera
-controlada antes de publicar la versión integrada.
+Las migraciones adicionales fueron aplicadas de manera
+controlada en Supabase el 28/12/2026.
+
+Se verificaron las funciones, permisos y estructuras
+incorporadas. Las pruebas funcionales y de seguridad
+se ejecutaron mediante transacciones con ROLLBACK.
+
+Se aprobaron 15 verificaciones funcionales y 13 de seguridad.
+SEG-08 no fue ejecutada.
+
+La publicación de la versión integrada en Vercel
+permanece pendiente de integración y verificación.
 
 Los datos de prueba no deben cargarse sobre la base
 compartida de producción.

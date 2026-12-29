@@ -211,12 +211,52 @@ mediante:
 - 290 pruebas automatizadas aprobadas.
 - 14 archivos de pruebas aprobados.
 
-El presente documento describe el esquema objetivo de la
-versión integrada.
+El presente documento describe el esquema de la versión
+integrada, cuyas migraciones adicionales fueron aplicadas
+en Supabase el 28/12/2026.
 
-La instalación de las migraciones pendientes en la base de
-datos compartida y su validación funcional definitiva deben
-completarse antes de considerar finalizado el despliegue.
+Se verificó la instalación de:
+
+- Función validar_ingreso.
+- Vista v_socios_morosos actualizada.
+- Funciones de validación de cobros.
+- Función registrar_pago_idempotente.
+- Columnas operacion_id y vencimiento_resultante.
+- Índice único parcial ux_pagos_operacion_id.
+
+Las migraciones se probaron inicialmente dentro de una
+transacción con ROLLBACK y posteriormente se aplicaron
+mediante una transacción confirmada.
+
+Las pruebas posteriores registraron 15 verificaciones
+funcionales y 13 de seguridad aprobadas.
+SEG-08 no fue ejecutada.
+
+Después de las pruebas se verificaron los siguientes conteos:
+
+| Tabla | Registros |
+|---|---:|
+| sedes | 2 |
+| planes | 3 |
+| socios | 15 |
+| pagos | 12 |
+| asistencias | 6 |
+| perfiles | 6 |
+| Total | 44 |
+
+No se detectaron socios ni planes temporales de prueba.
+
+Los conteos coinciden con los registrados previamente,
+aunque no constituyen una comprobación exhaustiva
+de la integridad de todos los datos.
+
+Se conservaron respaldos parciales de datos y estructuras.
+No se dispone de un respaldo completo mediante pg_dump
+validado mediante restauración.
+
+Las migraciones fueron aplicadas mediante SQL Editor.
+El historial de migraciones de la CLI debe conciliarse
+antes de ejecutar futuras operaciones de db push.
 
 ## 10. Documentación relacionada
 

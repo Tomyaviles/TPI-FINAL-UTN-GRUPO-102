@@ -302,5 +302,7 @@ stateDiagram-v2
   opcionales para mantener la compatibilidad con pagos históricos.
 - La idempotencia protege los reintentos que conservan el mismo
   identificador de operación.
-- Los diagramas describen la versión integrada; el despliegue
-  de las migraciones pendientes todavía debe verificarse.
+- Los diagramas describen la versión integrada.
+- Las migraciones adicionales fueron aplicadas y verificadas
+  en Supabase el 28/12/2026.
+- La publicación de la aplicación integrada permanece pendiente.

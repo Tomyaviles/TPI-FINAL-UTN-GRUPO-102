@@ -125,7 +125,7 @@ Resultado registrado de la integración del 28/12/2026:
 - TypeScript: sin errores.
 - ESLint: sin errores.
 - Vitest: 290 pruebas aprobadas en 14 archivos.
-- Commit de referencia: fd2034c.
+- Commit de referencia: 66195b4.
 
 Las pruebas cubren permisos, socios, cobros, atomicidad,
 idempotencia, morosidad, ingreso, métricas y navegación.
@@ -143,16 +143,28 @@ idempotencia, morosidad, ingreso, métricas y navegación.
 
 ## Estado del despliegue
 
-La versión integrada local incorpora mejoras que requieren
-migraciones adicionales en Supabase.
+Las migraciones adicionales de la versión integrada fueron
+aplicadas y verificadas en Supabase el 28/12/2026.
 
-Antes de publicar:
+Se realizaron respaldos parciales de datos y estructuras.
+Las pruebas SQL utilizaron transacciones con ROLLBACK.
 
-1. Verificar los respaldos disponibles.
-2. Revisar y aplicar las migraciones pendientes.
-3. Comprobar las funciones y permisos de la base.
-4. Validar el funcionamiento de la aplicación.
-5. Integrar los cambios mediante Pull Request.
+Resultados:
+
+- 290 pruebas automatizadas aprobadas en 14 archivos.
+- 15 verificaciones funcionales SQL aprobadas.
+- 13 verificaciones de seguridad SQL aprobadas.
+- SEG-08 no ejecutada.
+- Compilación de producción exitosa.
+- Corrección de navegación validada manualmente.
+- Registros temporales de prueba: 0.
+
+Pendiente para completar el despliegue:
+
+1. Actualizar el informe final.
+2. Confirmar el alcance de RF-13 (QR).
+3. Integrar los cambios mediante Pull Request.
+4. Verificar la versión publicada en Vercel.
 
 No ejecutar los datos de prueba sobre la base compartida.
 

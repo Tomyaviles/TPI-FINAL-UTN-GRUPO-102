@@ -343,7 +343,9 @@ flowchart LR
 
 > Estado: implementado mediante DNI en la versión integrada local.
 > La generación de QR (RF-13) permanece pendiente.
-> Falta verificar las migraciones en la base compartida.
+> Las migraciones fueron aplicadas y verificadas en Supabase.
+> El control de ingreso fue incluido en las pruebas SQL
+> de integración realizadas con ROLLBACK.
 
 ---
 

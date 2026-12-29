@@ -117,14 +117,105 @@ C = crea · L = lee · M = modifica · B = borra
 - TypeScript: sin errores informados.
 - ESLint: sin errores informados.
 - Vitest: 290 de 290 pruebas aprobadas.
-- Commit de referencia: fd2034c.
+- Commit de referencia: 66195b4.
 - Fecha de verificación: 28/12/2026.
 
 El estado Implementado indica disponibilidad del código
 en la versión integrada local.
 
-Las pruebas automatizadas no sustituyen la validación
-funcional sobre Supabase ni acreditan por sí solas todos
-los requerimientos no funcionales.
+Las pruebas automatizadas se complementaron con
+verificaciones SQL sobre Supabase y pruebas manuales.
 
 RF-13 continúa pendiente.
+
+## 8. Validación final de la integración
+
+Fecha de referencia: 28/12/2026.
+Commit de código verificado: 66195b4.
+
+| Verificación | Resultado |
+|---|---|
+| TypeScript | Sin errores |
+| ESLint | Sin errores |
+| Vitest | 290/290 aprobadas |
+| Archivos de pruebas | 14/14 aprobados |
+| Build de producción | Aprobado |
+| Integración SQL funcional | 15/15 aprobadas |
+| Seguridad SQL | 13 aprobadas |
+| SEG-08 | No ejecutada |
+| Revalidación de navegación | 5/5 aprobadas |
+| Socios temporales restantes | 0 |
+| Planes temporales restantes | 0 |
+
+### 8.1. Auditoría de interfaz
+
+Se realizaron auditorías Lighthouse sobre nueve pantallas
+de la aplicación integrada ejecutada localmente.
+
+| Pantalla | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+|---|---:|---:|---:|---:|
+| Dashboard | 91 | 100 | 100 | 100 |
+| Socios | 99 | 100 | 100 | 100 |
+| Ficha de socio | 90 | 100 | 100 | 100 |
+| Planes | 100 | 100 | 100 | 100 |
+| Sedes | 100 | 100 | 100 | 100 |
+| Cobros | 100 | 100 | 100 | 100 |
+| Ingreso | 100 | 100 | 100 | 100 |
+| Usuarios | 100 | 100 | 100 | 100 |
+| Login | 100 | 100 | 100 | 91 |
+| Promedio | 97,78 | 100 | 100 | 99 |
+
+Se realizaron diez mediciones válidas sobre nueve pantallas.
+La ficha de socio fue auditada en dos oportunidades,
+con resultados equivalentes. La tabla utiliza una medición
+por pantalla.
+
+Las auditorías corresponden a la etapa previa a la
+corrección final de navegación.
+
+### 8.2. Accesibilidad manual
+
+| Área | Resultado inicial |
+|---|---:|
+| Navegación por teclado en login | 8/8 |
+| Navegación interna por teclado | 8/10 |
+| Lector de pantalla | 10/10 |
+| Zoom al 200 % | 10/10 |
+| Adaptación a 320 px | 10/10 |
+| Simulación de deficiencias de visión cromática | 10/10 |
+| Total inicial | 56/58 |
+
+Las incidencias de navegación se revisaron posteriormente
+mediante comprobaciones manuales específicas.
+
+### 8.3. Incidencias
+
+| ID | Descripción | Estado |
+|---|---|---|
+| INC-001 | Dificultad inicial al abrir una ficha | No reproducida posteriormente |
+| INC-002 | Enlace de retorno al listado de socios | Corregida y revalidada |
+| INC-003 | Posible bloqueo de navegación por teclado | No reproducido en revalidación |
+| INC-004 | Desplazamiento horizontal observado en Cobros | No reproducido en prueba responsive |
+
+La corrección de INC-002 se registró en el commit 66195b4.
+El retorno mediante mouse y teclado fue validado manualmente.
+
+### 8.4. Alcance y limitaciones
+
+Las verificaciones SQL se realizaron sobre Supabase mediante
+transacciones con ROLLBACK. Los conteos posteriores
+coincidieron con los registros previos.
+
+Estas verificaciones no equivalen a pruebas E2E completas
+de cobros e ingresos desde la interfaz de producción.
+
+La prueba SEG-08 permanece sin ejecutar.
+
+Los resultados de Lighthouse no constituyen una certificación
+de accesibilidad ni una auditoría integral WCAG.
+
+No se acreditaron mediante estas pruebas todos los objetivos
+de rendimiento, disponibilidad, concurrencia y seguridad.
+
+El QR (RF-13) y la publicación de la versión integrada
+permanecen pendientes.

@@ -92,5 +92,11 @@ diseño adaptable y consistencia visual.
 El control de ingreso utiliza DNI. La generación de QR permanece
 pendiente y no se considera una funcionalidad entregada.
 
-Las migraciones pendientes y la validación del entorno publicado
-constituyen tareas de cierre del despliegue.
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+Los módulos de cobros, membresías, ingreso y seguridad
+fueron incluidos en las verificaciones SQL de integración.
+
+La integración en main y la validación del entorno publicado
+constituyen tareas pendientes de cierre del despliegue.

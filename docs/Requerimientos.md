@@ -108,5 +108,20 @@ y seguridad requieren evidencia específica de verificación.
 La existencia de una implementación no demuestra por sí sola
 el cumplimiento de dichos objetivos.
 
-El despliegue de las migraciones pendientes debe verificarse
-antes de considerar finalizada la integración.
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+La versión integrada cuenta con pruebas automatizadas,
+verificaciones SQL y comprobaciones manuales de interfaz.
+
+RF-13 permanece pendiente y requiere confirmar su alcance
+con el docente antes de considerar completo el núcleo mínimo.
+
+Las auditorías Lighthouse y las pruebas manuales aportan
+evidencia de accesibilidad, pero no acreditan conformidad
+integral con WCAG 2.2 AA.
+
+Los objetivos de latencia, disponibilidad y TLS 1.3 requieren
+verificaciones específicas adicionales.
+
+La publicación de la versión integrada permanece pendiente.

@@ -79,5 +79,12 @@ La idempotencia protege los reintentos con el mismo UUID.
 No impide pagos independientes con identificadores diferentes.
 
 Estas reglas describen la versión integrada del proyecto.
-Las migraciones pendientes deben instalarse y verificarse
-en la base de datos compartida.
+Las migraciones adicionales fueron instaladas y verificadas
+en la base de datos compartida el 28/12/2026.
+
+Las reglas de cobro, renovación, idempotencia, ingreso
+y autorización fueron incluidas en las pruebas automatizadas
+y las verificaciones SQL de integración.
+
+Las pruebas realizadas no constituyen una demostración
+exhaustiva de todos los escenarios posibles de concurrencia.
