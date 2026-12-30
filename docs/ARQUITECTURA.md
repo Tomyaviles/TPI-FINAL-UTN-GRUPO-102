@@ -246,7 +246,7 @@ Estas mejoras no constituyen una certificación WCAG.
 
 ### 12.5. Verificación y despliegue
 
-La versión integrada local cuenta con 303 pruebas
+La versión integrada cuenta con 303 pruebas
 automatizadas aprobadas en 14 archivos.
 
 Las migraciones adicionales fueron aplicadas de manera
@@ -259,8 +259,8 @@ se ejecutaron mediante transacciones con ROLLBACK.
 Se aprobaron 15 verificaciones funcionales y 13 de seguridad.
 SEG-08 no fue ejecutada.
 
-La publicación de la versión integrada en Vercel
-permanece pendiente de integración y verificación.
+La versión integrada está en la rama main y fue publicada
+en Vercel el 30/12/2026.
 
 Los datos de prueba no deben cargarse sobre la base
 compartida de producción.

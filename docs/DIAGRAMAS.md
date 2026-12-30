@@ -305,4 +305,4 @@ stateDiagram-v2
 - Los diagramas describen la versión integrada.
 - Las migraciones adicionales fueron aplicadas y verificadas
   en Supabase el 28/12/2026.
-- La publicación de la aplicación integrada permanece pendiente.
+- La aplicación integrada fue publicada en Vercel el 30/12/2026.

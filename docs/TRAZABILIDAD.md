@@ -121,7 +121,7 @@ C = crea · L = lee · M = modifica · B = borra
 - Fecha de verificación: 30/12/2026.
 
 El estado Implementado indica disponibilidad del código
-en la versión integrada local.
+en la versión integrada, publicada en Vercel el 30/12/2026.
 
 Las pruebas automatizadas se complementaron con
 verificaciones SQL sobre Supabase y pruebas manuales.

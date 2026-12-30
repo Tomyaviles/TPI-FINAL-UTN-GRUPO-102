@@ -124,4 +124,4 @@ integral con WCAG 2.2 AA.
 Los objetivos de latencia, disponibilidad y TLS 1.3 requieren
 verificaciones específicas adicionales.
 
-La publicación de la versión integrada permanece pendiente.
+La versión integrada fue publicada en Vercel el 30/12/2026.
