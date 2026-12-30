@@ -12,7 +12,9 @@ Trabajo Final Integrador para la Tecnicatura Universitaria en Programación a Di
 **Tutor asignado:** Gerardo A. Herrera Molas  
 **Fecha de inicio:** Agosto 2026  
 **Repositorio:** [TPI-FINAL-UTN-GRUPO-102](https://github.com/Tomyaviles/TPI-FINAL-UTN-GRUPO-102)  
-**Sistema desplegado:** [gestion-gimnasios-utn.vercel.app](https://gestion-gimnasios-utn.vercel.app)
+**Sistema desplegado:** [gestion-gimnasios-utn.vercel.app](https://gestion-gimnasios-utn.vercel.app)  
+**Informe final:** [Informe_Final.pdf](./docs/Informe_Final.pdf)  
+**Video explicativo:** pendiente de publicación
 
 ---
 
@@ -120,12 +122,12 @@ npm test
 npm run build
 ```
 
-Resultado registrado de la integración del 28/12/2026:
+Resultado registrado el 30/12/2026:
 
 - TypeScript: sin errores.
 - ESLint: sin errores.
 - Vitest: 303 pruebas aprobadas en 14 archivos.
-- Commit de referencia: 66195b4.
+- Commit de referencia: e256d60.
 
 Las pruebas cubren permisos, socios, cobros, atomicidad,
 idempotencia, morosidad, ingreso, métricas y navegación.
@@ -140,33 +142,32 @@ idempotencia, morosidad, ingreso, métricas y navegación.
 - Prevención de duplicaciones por reintentos.
 - Estados efectivos de membresías.
 - Control de ingreso multisede mediante DNI.
+- Suspensión de socios restringida al Administrador, también en la base de datos.
 
 ## Estado del despliegue
 
-Las migraciones adicionales de la versión integrada fueron
-aplicadas y verificadas en Supabase el 28/12/2026.
+La versión integrada está en la rama `main` y publicada en Vercel:
+[gestion-gimnasios-utn.vercel.app](https://gestion-gimnasios-utn.vercel.app).
+
+Las migraciones de la integración se aplicaron y verificaron en Supabase
+el 28/12/2026. La migración `20261230120000_solo_admin_suspende.sql`
+se aplicó el 30/12/2026.
 
 Se realizaron respaldos parciales de datos y estructuras.
 Las pruebas SQL utilizaron transacciones con ROLLBACK.
 
-Resultados:
+Resultados de la verificación del 28/12/2026:
 
-- 303 pruebas automatizadas aprobadas en 14 archivos.
 - 15 verificaciones funcionales SQL aprobadas.
 - 13 verificaciones de seguridad SQL aprobadas.
 - SEG-08 no ejecutada.
-- Compilación de producción exitosa.
 - Corrección de navegación validada manualmente.
 - Registros temporales de prueba: 0.
 
-Pendiente para completar el despliegue:
+Pendientes:
 
-1. Actualizar el informe final.
-2. Confirmar el alcance de RF-13 (QR).
-3. Integrar los cambios mediante Pull Request.
-4. Verificar la versión publicada en Vercel.
+1. Publicar el video explicativo.
+2. Completar la validación con usuarios.
+3. Confirmar el alcance de RF-13 (QR).
 
 No ejecutar los datos de prueba sobre la base compartida.
-
-La URL publicada puede corresponder a una versión anterior
-hasta completar el despliegue de la integración.
