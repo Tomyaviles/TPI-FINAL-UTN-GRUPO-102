@@ -56,6 +56,26 @@ describe("qué ve cada rol (RN-01, RN-11)", () => {
   });
 });
 
+describe("quién puede suspender (RN-12)", () => {
+  const suspender = `UPDATE socios SET estado_cuota = 'suspendido' WHERE id = '${MARIA}'`;
+
+  it("recepción no puede suspender", async () => {
+    await expect(modificar("recepcion", suspender)).rejects.toThrow(/Solo un administrador/);
+  });
+  it("recepción no puede dar de alta un socio suspendido", async () => {
+    const alta = `INSERT INTO socios (nombre, apellido, dni, sede_id, estado_cuota)
+      VALUES ('Ana', 'Prueba', '50111222', '${CENTRAL}', 'suspendido')`;
+    await expect(modificar("recepcion", alta)).rejects.toThrow(/Solo un administrador/);
+  });
+  it("recepción puede editar el teléfono de un suspendido", async () => {
+    const editar = "UPDATE socios SET telefono = '1155' WHERE dni = '35666777'";
+    expect(await modificar("recepcion", editar)).toBe(1);
+  });
+  it("el admin puede suspender", async () => {
+    expect(await modificar("admin", suspender)).toBe(1);
+  });
+});
+
 describe("qué puede modificar cada rol (RN-04, RN-11)", () => {
   it("recepción da de alta un socio en su sede", async () => {
     expect(await modificar("recepcion", altaSocio(CENTRAL))).toBe(1);

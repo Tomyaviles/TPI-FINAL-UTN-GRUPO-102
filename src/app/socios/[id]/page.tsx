@@ -270,6 +270,7 @@ export default async function DetalleSocioPage({
           socio={socio}
           sedes={sedes}
           planes={planes}
+          esAdmin={esAdmin}
         />
       </section>
 

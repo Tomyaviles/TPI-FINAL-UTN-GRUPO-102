@@ -8,6 +8,7 @@ import { BELGRANO, CENTRAL } from "./base";
 
 const falso = vi.hoisted(() => ({
   rol: "admin",
+  estadoActual: "al_dia",
   errorAlGuardar: null as { code: string; message: string } | null,
   guardar: vi.fn(),
 }));
@@ -23,6 +24,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { estado_cuota: falso.estadoActual } }) }),
+      }),
       insert: async (datos: unknown) => {
         falso.guardar(datos);
         return { error: falso.errorAlGuardar };
@@ -52,6 +56,7 @@ const SOCIO_ID = "c0000000-0000-4000-8000-000000000001";
 
 beforeEach(() => {
   falso.rol = "admin";
+  falso.estadoActual = "al_dia";
   falso.errorAlGuardar = null;
   falso.guardar.mockClear();
 });
@@ -81,17 +86,45 @@ describe("alta de socios", () => {
   });
 });
 
-// it.fails = el test describe lo que DEBERÍA pasar y hoy no pasa.
-// Cuando se corrija el código va a avisar, y ahí se cambia por un it común.
-describe("fallas conocidas, sin corregir", () => {
-  it.fails.each([CENTRAL, BELGRANO])("se puede elegir la sede del seed %s", async (sede) => {
+describe("sedes del seed", () => {
+  it.each([CENTRAL, BELGRANO])("se puede elegir la sede del seed %s", async (sede) => {
     await expect(crearSocio(formulario({ sede_id: sede }))).rejects.toThrow("registrado correctamente");
   });
 
-  it.fails("recepción no puede suspender desde el formulario de edición (RN-12)", async () => {
+});
+
+describe("suspensión desde el formulario (RN-12)", () => {
+  const SOLO_ADMIN = "Solo un administrador puede suspender o reactivar";
+
+  it("recepción no puede suspender", async () => {
     falso.rol = "recepcion";
     const form = formulario({ id: SOCIO_ID, estado_cuota: "suspendido" });
-    await actualizarSocio(form).catch(() => {});
-    expect(falso.guardar).not.toHaveBeenCalledWith(expect.objectContaining({ estado_cuota: "suspendido" }));
+    await expect(actualizarSocio(form)).rejects.toThrow(SOLO_ADMIN);
+    expect(falso.guardar).not.toHaveBeenCalled();
+  });
+
+  it("recepción no puede sacar una suspensión", async () => {
+    falso.rol = "recepcion";
+    falso.estadoActual = "suspendido";
+    await expect(actualizarSocio(formulario({ id: SOCIO_ID }))).rejects.toThrow(SOLO_ADMIN);
+    expect(falso.guardar).not.toHaveBeenCalled();
+  });
+
+  it("recepción no puede dar de alta un socio suspendido", async () => {
+    falso.rol = "recepcion";
+    await expect(crearSocio(formulario({ estado_cuota: "suspendido" }))).rejects.toThrow(SOLO_ADMIN);
+    expect(falso.guardar).not.toHaveBeenCalled();
+  });
+
+  it("recepción puede editar los demás datos de un suspendido", async () => {
+    falso.rol = "recepcion";
+    falso.estadoActual = "suspendido";
+    const form = formulario({ id: SOCIO_ID, estado_cuota: "suspendido" });
+    await expect(actualizarSocio(form)).rejects.toThrow("se actualizaron correctamente");
+  });
+
+  it("el admin puede suspender", async () => {
+    const form = formulario({ id: SOCIO_ID, estado_cuota: "suspendido" });
+    await expect(actualizarSocio(form)).rejects.toThrow("se actualizaron correctamente");
   });
 });

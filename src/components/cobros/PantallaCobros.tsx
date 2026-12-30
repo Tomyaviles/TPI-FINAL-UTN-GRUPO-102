@@ -25,6 +25,7 @@ import {
   guardarOperacionPendiente,
   recuperarOperacionPendiente,
   eliminarOperacionPendiente,
+  sePuedeDescartar,
   type OperacionCobro,
 } from "@/lib/operaciones-cobros";
 
@@ -280,6 +281,7 @@ export default function PantallaCobros({ usuarioId }: { usuarioId: string }) {
   // Reutilizar siempre el identificador y los datos originales.
   const enviarOperacion = async (operacion: OperacionCobro) => {
     if (registrandoPago.current || !almacenamientoListo || errorAlmacenamiento) return;
+    const esReintento = pendiente !== null;
     registrandoPago.current = true;
     setCargando(true);
     setMensaje(null);
@@ -296,6 +298,13 @@ export default function PantallaCobros({ usuarioId }: { usuarioId: string }) {
         p_periodo_mes: operacion.mes,
         p_periodo_anio: operacion.anio,
       });
+      if (error && sePuedeDescartar(error.code, esReintento)) {
+        eliminarOperacionPendiente(window.sessionStorage, usuarioId, operacion.operacionId);
+        setPendiente(null);
+        const motivo = error.code === "22023" ? ` Motivo: ${error.message}.` : "";
+        setMensaje({ tipo: "error", texto: `El pago fue rechazado y no se cobró.${motivo} Revisá los datos e intentá de nuevo.` });
+        return;
+      }
       if (error || !esRespuestaPagoIdempotente(data, operacion.operacionId)) {
         throw new Error("Resultado no confirmado");
       }

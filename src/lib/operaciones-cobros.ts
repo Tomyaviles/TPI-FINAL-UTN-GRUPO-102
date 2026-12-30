@@ -43,6 +43,19 @@ export function esOperacionCobroValida(
   );
 }
 
+// Errores en los que la base rechazó el pago y no guardó nada:
+// datos inválidos, sin permiso, función inexistente o sesión vencida.
+const CODIGOS_RECHAZO = ["22023", "42501", "PGRST202", "PGRST301"];
+
+// Solo es seguro descartar el pago en el primer envío. En un reintento,
+// el envío anterior pudo haberse cobrado aunque no llegara la respuesta.
+export function sePuedeDescartar(
+  codigoError: string | undefined,
+  esReintento: boolean,
+): boolean {
+  return !esReintento && CODIGOS_RECHAZO.includes(codigoError ?? "");
+}
+
 export function crearOperacionCobro(
   socioId: string,
   monto: number,

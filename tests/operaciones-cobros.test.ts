@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   crearOperacionCobro,
+  sePuedeDescartar,
   esOperacionCobroValida,
   guardarOperacionPendiente,
   recuperarOperacionPendiente,
@@ -362,5 +363,17 @@ describe("Eliminación de operaciones pendientes", () => {
         almacenamiento, USUARIO, "incorrecto",
       ),
     ).toThrow();
+  });
+});
+
+describe("descartar un pago rechazado", () => {
+  it("se descarta si la base lo rechazó en el primer envío", () => {
+    expect(sePuedeDescartar("22023", false)).toBe(true);
+  });
+  it("no se descarta en un reintento: el primero pudo cobrarse", () => {
+    expect(sePuedeDescartar("22023", true)).toBe(false);
+  });
+  it.each(["", undefined, "57014"])("no se descarta con un error dudoso (%s)", (codigo) => {
+    expect(sePuedeDescartar(codigo, false)).toBe(false);
   });
 });

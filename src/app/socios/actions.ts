@@ -20,13 +20,16 @@ type DatosSocio = {
 };
 
 const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const ESTADOS: EstadoCuota[] = [
   "al_dia",
   "vencido",
   "suspendido",
 ];
+
+const ERROR_SUSPENSION =
+  "Solo un administrador puede suspender o reactivar a un socio.";
 
 function obtenerTexto(formData: FormData, campo: string): string {
   return String(formData.get(campo) ?? "").trim();
@@ -95,6 +98,11 @@ function validarDatos(formData: FormData): DatosSocio | null {
   };
 }
 
+// RN-12: recepción no puede suspender ni sacar una suspensión desde el formulario
+function cambiaSuspension(anterior: string | null, nuevo: string): boolean {
+  return anterior !== nuevo && (anterior === "suspendido" || nuevo === "suspendido");
+}
+
 function informarError(mensaje: string): never {
   redirect(`/socios?error=${encodeURIComponent(mensaje)}`);
 }
@@ -105,12 +113,16 @@ function informarExito(mensaje: string): never {
 }
 
 export async function crearSocio(formData: FormData) {
-  await requerirRol(["admin", "recepcion"]);
+  const perfil = await requerirRol(["admin", "recepcion"]);
 
   const datos = validarDatos(formData);
 
   if (!datos) {
     informarError("Los datos del socio no son válidos.");
+  }
+
+  if (perfil.rol !== "admin" && cambiaSuspension(null, datos.estado_cuota)) {
+    informarError(ERROR_SUSPENSION);
   }
 
   const supabase = await createClient();
@@ -132,7 +144,7 @@ export async function crearSocio(formData: FormData) {
 }
 
 export async function actualizarSocio(formData: FormData) {
-  await requerirRol(["admin", "recepcion"]);
+  const perfil = await requerirRol(["admin", "recepcion"]);
 
   const id = obtenerTexto(formData, "id");
   const datos = validarDatos(formData);
@@ -146,6 +158,22 @@ export async function actualizarSocio(formData: FormData) {
   }
 
   const supabase = await createClient();
+
+  if (perfil.rol !== "admin") {
+    const { data: actual } = await supabase
+      .from("socios")
+      .select("estado_cuota")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!actual) {
+      informarError("No se encontró el socio solicitado.");
+    }
+
+    if (cambiaSuspension(actual.estado_cuota, datos.estado_cuota)) {
+      informarError(ERROR_SUSPENSION);
+    }
+  }
 
   const { data, error } = await supabase
     .from("socios")

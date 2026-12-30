@@ -28,7 +28,7 @@ export default async function SociosPage({
   searchParams,
 }: Props) {
   // Recepción también entra: el RLS le muestra solo los socios de su sede
-  await requerirRol(["admin", "recepcion"]);
+  const perfil = await requerirRol(["admin", "recepcion"]);
 
   const params = await searchParams;
   const supabase = await createClient();
@@ -197,6 +197,7 @@ export default async function SociosPage({
           <SocioForm
             sedes={sedes ?? []}
             planes={planes ?? []}
+            esAdmin={perfil.rol === "admin"}
           />
         )}
       </section>

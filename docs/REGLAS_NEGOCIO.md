@@ -36,7 +36,7 @@ Una regla de negocio es una condición del dominio que el sistema tiene que resp
 | **RN-09** | Nombre y apellido son obligatorios (entre 2 y 100 caracteres). Email y teléfono son opcionales, pero si se carga un email debe tener formato válido. | BD: `NOT NULL` · App: `validarDatos()` | RF-05 |
 | **RN-10** | Un socio se puede dar de alta **sin cuenta de usuario**; la cuenta se crea solo si va a usar la app. | BD: `socios.user_id` admite `NULL` | RF-03 |
 | **RN-11** | Recepción y Profesor acceden a los datos autorizados de su sede según sus permisos. La validación de ingreso multisede constituye la excepción definida en RN-21. | BD: RLS y validar_ingreso() | RF-02, RF-06, RF-12 |
-| **RN-12** | Solo el Administrador puede **suspender** a un socio. | App: `suspenderSocio()` con `requerirRol(["admin"])` · UI: botón solo para admin | RF-05 |
+| **RN-12** | Solo el Administrador puede **suspender** a un socio o sacarle la suspensión desde la ficha. Registrar un pago válido también lo reactiva (RN-16). | BD: trigger `controlar_suspension` · App: `socios/actions.ts` · UI: opción y botón solo para admin | RF-05 |
 | **RN-13** | Los estados persistidos son al_dia, vencido y suspendido. La aplicación calcula también los estados efectivos vence_hoy y sin_vencimiento. | App: lib/estado-cuota.ts y socios/actions.ts | RF-05, RF-10 |
 
 ## 4. Cobros y morosidad
@@ -45,7 +45,7 @@ Una regla de negocio es una condición del dominio que el sistema tiene que resp
 |---|---|---|---|
 | **RN-14** | Es moroso todo socio con estado distinto de al_dia, incluso nulo o no reconocido, o con vencimiento ausente o anterior a hoy. No puede ingresar al gimnasio. | BD: v_socios_morosos; App: lib/estado-cuota.ts | RF-10, RF-11 |
 | **RN-15** | Todo pago registra socio, importe positivo válido, método autorizado y período válido. Los métodos permitidos son efectivo, transferencia y mercadopago. | BD: funciones de cobro; App: validaciones de cobros | RF-08 |
-| **RN-16** | El pago y la actualización de la membresía se realizan en una misma transacción. El vencimiento se calcula según la duración del plan y la fecha vigente. Ante un error se revierte la operación. | BD: registrar_pago_idempotente(), registrar_pago() y calcular_nuevo_vencimiento() | RF-09 |
+| **RN-16** | El pago y la actualización de la membresía se realizan en una misma transacción. El vencimiento se calcula según la duración del plan y la fecha vigente. Si el socio estaba suspendido, el pago lo reactiva. Ante un error se revierte la operación. | BD: registrar_pago_idempotente(), registrar_pago() y calcular_nuevo_vencimiento() | RF-09 |
 | **RN-17** | El monto sugerido al cobrar es el precio del plan del socio; el operador lo puede modificar. | UI: `PantallaCobros.tsx` | RF-08 |
 | **RN-18** | Si se borra un socio, se borran también sus pagos y asistencias. | BD: `ON DELETE CASCADE` | RNF-04 |
 
