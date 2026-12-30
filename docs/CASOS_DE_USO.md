@@ -69,7 +69,7 @@ flowchart LR
 | CU-08 | Suspender socio | Administrador | RF-05 | 2 |
 | CU-09 | Registrar pago | Administrador, Recepción | RF-08, RF-09 | 4 |
 | CU-10 | Consultar morosos | Administrador, Recepción | RF-10 | 4 |
-| CU-11 | Validar ingreso | Recepción | RF-11, RF-12, RF-13 | 5 |
+| CU-11 | Validar ingreso mediante DNI | Administrador, Recepción | RF-11, RF-12; RF-13 pendiente | 5 |
 | CU-12 | Consultar asistencias | Profesor, Administrador | RF-12 | 5 |
 | CU-13 | Ver dashboard | Administrador | RF-14 | 6 |
 
@@ -232,7 +232,7 @@ flowchart LR
 **Flujo principal**
 1. El usuario entra a **Socios**.
 2. Escribe un DNI, nombre o apellido y/o elige sede y estado de cuota.
-3. El sistema muestra los socios que coinciden, con su estado en color (verde: al día, amarillo: vencido, rojo: suspendido).
+3. El sistema muestra los socios coincidentes con su estado efectivo mediante etiquetas textuales y señales visuales: al día, vence hoy, vencido, suspendido o sin vencimiento.
 
 **Flujos alternativos**
 - **3a.** No hay coincidencias → se muestra el listado vacío con un mensaje.
@@ -265,23 +265,31 @@ flowchart LR
 | | |
 |---|---|
 | **Actor** | Administrador, Recepción |
-| **Objetivo** | Cobrar la cuota de un socio y renovar su vencimiento |
-| **Precondición** | El socio existe y tiene plan asignado |
-| **Postcondición** | Pago guardado; `fecha_vencimiento` recalculada y `estado_cuota = 'al_dia'` |
-| **Requerimientos / Reglas** | RF-08, RF-09 · RN-15, RN-16, RN-17 |
+| **Objetivo** | Registrar un cobro y renovar la membresía sin duplicar reintentos |
+| **Precondición** | Sesión autorizada; socio accesible y plan con duración válida |
+| **Postcondición** | Pago registrado y membresía actualizada de forma atómica |
+| **Requerimientos / Reglas** | RF-08, RF-09 · RN-15, RN-16, RN-17, RN-26, RN-27, RN-28 |
 
 **Flujo principal**
-1. El usuario entra a **Cobros**.
-2. Busca al socio por DNI, nombre o apellido (incluye CU-07).
-3. Selecciona al socio. El sistema muestra su vencimiento actual y propone como monto el precio del plan.
-4. El usuario confirma el monto y elige el método de pago.
-5. El usuario presiona **Confirmar y Cobrar**.
-6. El sistema registra el pago con el período (mes y año actual) y, en la misma operación, recalcula el vencimiento y pone al socio "al día".
-7. Se muestra "Pago registrado" y se actualiza el listado de morosos.
+
+1. El operador entra a Cobros.
+2. Busca al socio por DNI, nombre o apellido.
+3. Selecciona al socio y revisa el monto sugerido.
+4. Completa el importe y método de pago.
+5. Revisa y confirma los datos de la operación.
+6. El sistema genera y conserva un UUID de operación.
+7. La función registrar_pago_idempotente valida los datos y registra el pago junto con la renovación.
+8. El sistema muestra la confirmación y actualiza el listado de morosos.
 
 **Flujos alternativos**
-- **2a.** Se puede elegir al socio directamente desde el listado de morosos (CU-10).
-- **6a.** Error en la base → se muestra el error y no se modifica nada (la operación es atómica).
+
+- El operador puede seleccionar al socio desde el listado de morosos.
+- Si los datos son inválidos, la operación se rechaza.
+- Si el socio no tiene un plan con duración válida, no se registra el pago.
+- Ante un error transaccional, los cambios se revierten.
+- Si no se puede confirmar el resultado, se conserva la operación pendiente para reintentar con el mismo UUID.
+- Si el UUID ya fue procesado con los mismos datos, se recupera el resultado original sin generar otro pago.
+- Si se reutiliza el UUID con datos diferentes, se rechaza la operación.
 
 ---
 
@@ -297,7 +305,7 @@ flowchart LR
 
 **Flujo principal**
 1. El usuario entra a **Cobros**.
-2. El sistema muestra la tabla de morosos: socio, DNI, plan, vencimiento y días de atraso.
+2. El sistema muestra los socios morosos según su estado efectivo, con DNI, plan, vencimiento y días de atraso cuando corresponda.
 3. El usuario puede elegir un socio de la lista para cobrarle (pasa a CU-09).
 
 **Flujos alternativos**
@@ -309,24 +317,35 @@ flowchart LR
 
 | | |
 |---|---|
-| **Actor** | Recepción (el Socio participa presentando DNI o QR) |
-| **Objetivo** | Permitir o rechazar el ingreso de un socio en la puerta |
-| **Precondición** | Sesión de recepción iniciada en una sede |
-| **Postcondición** | Si se autoriza, queda registrada la asistencia con socio, sede y fecha/hora |
-| **Requerimientos / Reglas** | RF-11, RF-12, RF-13, RNF-01, RNF-08 · RN-14, RN-19, RN-20, RN-21, RN-22 |
+| **Actor** | Administrador, Recepción; Socio como participante |
+| **Objetivo** | Autorizar o rechazar el ingreso mediante DNI |
+| **Precondición** | Sesión autorizada y sede de ingreso determinada |
+| **Postcondición** | Asistencia registrada únicamente si el ingreso es autorizado |
+| **Requerimientos / Reglas** | RF-11, RF-12, RNF-01, RNF-08 · RN-14, RN-19, RN-20, RN-21, RN-22, RN-28 |
 
 **Flujo principal**
-1. El socio llega a la recepción y da su DNI (o muestra su QR).
-2. El recepcionista ingresa el DNI (o escanea el QR) — **acción 1**.
-3. El sistema busca al socio y verifica que su cuota esté al día y su vencimiento no haya pasado.
-4. El sistema muestra un cartel **verde "Acceso permitido"** con nombre y vencimiento.
-5. El sistema registra la asistencia con la sede del recepcionista y la hora actual.
+
+1. El socio presenta su DNI.
+2. Recepción utiliza su sede asignada; Administración selecciona la sede.
+3. El operador ingresa el DNI y ejecuta la validación.
+4. El sistema comprueba la existencia del socio, su estado de cuota y la vigencia de la membresía.
+5. Si el ingreso es válido, registra la asistencia en la sede donde ocurre.
+6. El sistema informa el resultado mediante texto y señales visuales.
 
 **Flujos alternativos**
-- **3a.** El DNI no existe → cartel rojo "Socio no encontrado".
-- **3b.** Cuota vencida o socio suspendido → cartel **rojo "Acceso denegado"** con el motivo. No se registra la asistencia. El recepcionista puede ir a cobrar (CU-09) — **acción 2**.
 
-> Estado: en desarrollo. La pantalla `/ingreso` existe y lista los RF que va a cubrir.
+- DNI inexistente: ingreso rechazado.
+- Cuota vencida o suspendida: ingreso rechazado.
+- Fecha de vencimiento ausente: ingreso rechazado.
+- Estado nulo o no reconocido: ingreso rechazado.
+- Operador sin permisos o sin sede determinada: operación rechazada.
+- Los ingresos rechazados no generan asistencias.
+
+> Estado: implementado mediante DNI en la versión integrada local.
+> La generación de QR (RF-13) permanece pendiente.
+> Las migraciones fueron aplicadas y verificadas en Supabase.
+> El control de ingreso fue incluido en las pruebas SQL
+> de integración realizadas con ROLLBACK.
 
 ---
 

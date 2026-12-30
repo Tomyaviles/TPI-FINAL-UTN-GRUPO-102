@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
+import { unaccent } from "@electric-sql/pglite/contrib/unaccent";
 import { readdirSync, readFileSync } from "fs";
 
 // Base de datos de prueba: un Postgres en memoria con nuestras migraciones
@@ -25,11 +26,17 @@ export type Usuario = keyof typeof USUARIOS | "anonimo";
 const PARTE_DE_SUPABASE = `
   CREATE ROLE anon;
   CREATE ROLE authenticated;
+
   CREATE SCHEMA auth;
+  CREATE SCHEMA IF NOT EXISTS extensions;
+
   CREATE TABLE auth.users (id UUID PRIMARY KEY);
+
   CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS
     $$ SELECT nullif(current_setting('test.usuario', true), '')::uuid $$;
+
   GRANT USAGE ON SCHEMA auth, public TO anon, authenticated;
+  GRANT USAGE ON SCHEMA extensions TO authenticated;
 `;
 
 // El esquema inicial va primero; el resto en orden de fecha
@@ -41,7 +48,11 @@ function leerMigraciones() {
 }
 
 export async function crearBase() {
-  const db = new PGlite();
+  const db = new PGlite({
+    extensions: {
+      unaccent,
+    },
+  });
   await db.exec(PARTE_DE_SUPABASE);
   for (const sql of leerMigraciones()) await db.exec(sql);
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
@@ -59,9 +70,9 @@ export async function crearBase() {
   return db;
 }
 
-// Ejecuta una consulta como si la hiciera ese usuario, con sus permisos.
+// Ejecuta varias consultas seguidas como si las hiciera ese usuario, con sus permisos.
 // Al final deshace todo, así un test no afecta al siguiente.
-export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
+export async function ejecutarVariasComo(db: PGlite, usuario: Usuario, consultas: string[]) {
   const id = usuario === "anonimo" ? "" : USUARIOS[usuario];
   const rolPostgres = usuario === "anonimo" ? "anon" : "authenticated";
 
@@ -69,8 +80,18 @@ export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
   try {
     await db.query("SELECT set_config('test.usuario', $1, true)", [id]);
     await db.exec(`SET LOCAL ROLE ${rolPostgres}`);
-    return await db.query<Record<string, unknown>>(sql);
+    const resultados = [];
+    for (const sql of consultas) {
+      resultados.push(await db.query<Record<string, unknown>>(sql));
+    }
+    return resultados;
   } finally {
     await db.exec("ROLLBACK");
   }
+}
+
+// Lo mismo, con una sola consulta
+export async function ejecutarComo(db: PGlite, usuario: Usuario, sql: string) {
+  const [resultado] = await ejecutarVariasComo(db, usuario, [sql]);
+  return resultado;
 }

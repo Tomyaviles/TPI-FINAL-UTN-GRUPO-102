@@ -2,7 +2,7 @@
 
 **Materia:** Trabajo Final Integrador (UTN)  
 **Grupo:** 102  
-**Etapa:** Diseño — Arquitectura y Módulos (11/09 al 27/09) · *Estados actualizados al 20/11*
+**Etapa:** Integración final - actualización del 28/12/2026
 
 ---
 
@@ -13,7 +13,7 @@ El sistema se organiza en módulos funcionales, cada uno alineado a un actor o p
 **Estados posibles:** 
 * `Diseñado`: Definido en esquema/alcance, código aún no iniciado.
 * `En desarrollo`: Scaffolding o código parcial subido al repositorio.
-* `Implementado`: Funcional de punta a punta.
+* `Implementado`: Código funcional en la versión integrada local; sujeto a verificación del despliegue.
 
 ---
 
@@ -24,8 +24,8 @@ El sistema se organiza en módulos funcionales, cada uno alineado a un actor o p
 | **1** | **Autenticación y Roles** | Inicio de sesión y permisos diferenciados por rol, usando Supabase Auth. | Todos | `auth.users`, `perfiles` | RF-01 a RF-03 | Implementado |
 | **2** | **Gestión de Socios y Sedes** | Alta, baja, modificación y consulta de socios; vinculación a sede; búsqueda por DNI/nombre/estado. | Administrador, Recepción, Profesor (lectura) | `sedes`, `socios` | RF-04 a RF-06 | Implementado |
 | **3** | **Planes y Membresías** | Definición de planes, precios y duración de vigencia. | Administrador | `planes` | RF-07 | Implementado |
-| **4** | **Cobros y Estado de Cuenta** | Registro de pagos, cálculo automático de vencimiento y detección de morosos. | Administrador, Recepción | `pagos`, `socios` | RF-08 a RF-10 | En desarrollo |
-| **5** | **Control de Ingreso y Asistencia** | Verificación en tiempo real del estado de membresía al ingresar; registro de asistencia; token/QR de acceso. | Recepción, Profesor (lectura), Socio | `asistencias`, `socios` | RF-11 a RF-13 | En desarrollo |
+| **4** | **Cobros y Estado de Cuenta** | Registro atómico e idempotente de pagos, renovación automática, validación de datos y morosidad. | Administrador, Recepción | `pagos`, `socios`, `planes` | RF-08 a RF-10 | Implementado |
+| **5** | **Control de Ingreso y Asistencia** | Validación de membresía mediante DNI y registro de asistencias multisede autorizadas. | Administrador, Recepción; Profesor según permisos de lectura; Socio como actor del ingreso | `asistencias`, `socios`, `sedes` | RF-11 a RF-13 | Implementado sin QR |
 | **6** | **Panel de Control (Dashboard)** | Indicadores de gestión: socios activos, cobranza del mes, morosidad. | Administrador | `socios`, `pagos`, `planes` | RF-14 | Implementado |
 
 ---
@@ -67,3 +67,36 @@ Cada módulo del núcleo mínimo se traduce, en el proyecto Next.js (App Router)
 ├── components/            → Componentes de UI por módulo (socios/, planes/, cobros/)
 └── middleware.ts          → Exige sesión en todas las páginas
 /supabase/migrations       → Esquema y políticas RLS por rol
+
+
+## 4. Componentes transversales
+
+| Componente | Responsabilidad |
+|---|---|
+| lib/estado-cuota.ts | Cálculo centralizado del estado efectivo y morosidad. |
+| lib/metricas.ts | Indicadores del dashboard. |
+| lib/operaciones-cobros.ts | Conservación del identificador de operación para reintentos. |
+| Supabase RPC | Operaciones de cobro, búsqueda e ingreso. |
+| RLS | Restricción de acceso a los datos según rol y sede. |
+| globals.css | Sistema visual, contraste, foco visible y preferencias de accesibilidad. |
+| tests/ | Pruebas automatizadas de lógica, integridad y permisos. |
+
+## 5. Estado de integración
+
+La versión integrada cuenta con 303 pruebas automatizadas
+aprobadas en 14 archivos.
+
+Se incorporaron mejoras de accesibilidad, navegación por teclado,
+diseño adaptable y consistencia visual.
+
+El control de ingreso utiliza DNI. La generación de QR permanece
+pendiente y no se considera una funcionalidad entregada.
+
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+Los módulos de cobros, membresías, ingreso y seguridad
+fueron incluidos en las verificaciones SQL de integración.
+
+La integración en main y la validación del entorno publicado
+constituyen tareas pendientes de cierre del despliegue.

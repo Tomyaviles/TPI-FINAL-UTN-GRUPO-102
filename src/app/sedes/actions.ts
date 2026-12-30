@@ -12,11 +12,30 @@ type DatosSede = {
 };
 
 const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function validarDatos(formData: FormData): DatosSede | null {
-  const nombre = String(formData.get("nombre") ?? "").trim();
-  const direccion = String(formData.get("direccion") ?? "").trim();
+  const nombreOriginal = formData.get("nombre");
+  const direccionOriginal = formData.get("direccion");
+
+  if (typeof nombreOriginal !== "string") {
+    return null;
+  }
+
+  if (
+    direccionOriginal !== null &&
+    typeof direccionOriginal !== "string"
+  ) {
+    return null;
+  }
+
+  const nombre = nombreOriginal
+    .trim()
+    .replace(/\s+/g, " ");
+
+  const direccion = (direccionOriginal ?? "")
+    .trim()
+    .replace(/\s+/g, " ");
 
   if (
     nombre.length < 2 ||
@@ -41,13 +60,16 @@ function informarExito(mensaje: string): never {
   redirect(`/sedes?mensaje=${encodeURIComponent(mensaje)}`);
 }
 
+// Registrar una nueva sucursal.
 export async function crearSede(formData: FormData) {
   await requerirRol(["admin"]);
 
   const datos = validarDatos(formData);
 
   if (!datos) {
-    informarError("Revisá el nombre y la dirección de la sede.");
+    informarError(
+      "Ingresá un nombre de entre 2 y 100 caracteres y una dirección de hasta 200 caracteres."
+    );
   }
 
   const supabase = await createClient();
@@ -58,24 +80,30 @@ export async function crearSede(formData: FormData) {
 
   if (error) {
     console.error("Error al crear sede:", error.message);
-    informarError("No se pudo registrar la sede.");
+
+    informarError(
+      "No se pudo registrar la sede. Intentá nuevamente."
+    );
   }
 
   informarExito("La sede fue registrada correctamente.");
 }
 
+// Actualizar una sucursal existente.
 export async function actualizarSede(formData: FormData) {
   await requerirRol(["admin"]);
 
-  const id = String(formData.get("id") ?? "");
+  const id = formData.get("id");
   const datos = validarDatos(formData);
 
-  if (!UUID_REGEX.test(id)) {
+  if (typeof id !== "string" || !UUID_REGEX.test(id)) {
     informarError("El identificador de la sede no es válido.");
   }
 
   if (!datos) {
-    informarError("Los datos ingresados no son válidos.");
+    informarError(
+      "Ingresá un nombre de entre 2 y 100 caracteres y una dirección de hasta 200 caracteres."
+    );
   }
 
   const supabase = await createClient();
@@ -88,11 +116,14 @@ export async function actualizarSede(formData: FormData) {
 
   if (error) {
     console.error("Error al actualizar sede:", error.message);
+
     informarError("No se pudo actualizar la sede.");
   }
 
   if (!data?.length) {
-    informarError("No se encontró la sede solicitada.");
+    informarError(
+      "No se encontró la sede o no tenés permiso para modificarla."
+    );
   }
 
   informarExito("La sede fue actualizada correctamente.");

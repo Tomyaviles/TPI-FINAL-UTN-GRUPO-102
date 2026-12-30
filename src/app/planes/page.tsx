@@ -1,16 +1,10 @@
 
+import Link from "next/link";
 import { requerirRol } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { crearPlan, actualizarPlan } from "./actions";
 import PlanDeleteButton from "@/components/planes/PlanDeleteButton";
-
-type Plan = {
-  id: string;
-  nombre: string;
-  precio: number;
-  duracion_dias: number;
-  created_at: string;
-};
+import BotonGuardarPlan from "@/components/planes/BotonGuardarPlan";
 
 type Props = {
   searchParams: Promise<{
@@ -24,37 +18,49 @@ const formatoMoneda = new Intl.NumberFormat("es-AR", {
   currency: "ARS",
 });
 
-export default async function PlanesPage({ searchParams }: Props) {
-  // Solo los administradores pueden gestionar planes.
+const estiloInput =
+  "mt-2 min-h-12 w-full rounded-lg border border-ui-border bg-white px-3 py-3 text-base text-ui-text";
+
+export default async function PlanesPage({
+  searchParams,
+}: Props) {
   await requerirRol(["admin"]);
 
   const supabase = await createClient();
 
-  // Consultamos los planes y los parámetros de la URL.
   const [{ data, error }, params] = await Promise.all([
     supabase
       .from("planes")
-      .select("id, nombre, precio, duracion_dias, created_at")
-      .order("created_at", { ascending: false }),
+      .select("id, nombre, precio, duracion_dias")
+      .order("nombre", { ascending: true }),
     searchParams,
   ]);
 
-  const planes: Plan[] = data ?? [];
+  const planes = data ?? [];
+
+  const precioMinimo = planes.reduce<number | null>(
+    (minimo, plan) =>
+      minimo === null
+        ? plan.precio
+        : Math.min(minimo, plan.precio),
+    null
+  );
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 p-6">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
       {/* ENCABEZADO */}
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">
+        <p className="text-sm font-semibold text-ui-primary">
           Administración / Membresías
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">
+        <h1 className="mt-2 text-2xl font-bold text-ui-text sm:text-3xl">
           Planes y membresías
         </h1>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Administrá los planes disponibles, sus precios y su duración.
+        <p className="mt-2 text-base text-ui-text-secondary">
+          Administrá los planes disponibles, sus precios
+          y su duración.
         </p>
       </header>
 
@@ -62,36 +68,81 @@ export default async function PlanesPage({ searchParams }: Props) {
       {params.mensaje && (
         <div
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+          className="rounded-xl border border-ui-success bg-green-50 p-4 text-ui-success"
         >
-          {params.mensaje}
+          <p className="font-bold">
+            Operación realizada
+          </p>
+
+          <p className="mt-1">{params.mensaje}</p>
         </div>
       )}
 
       {params.error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+          className="rounded-xl border border-ui-error bg-red-50 p-4 text-ui-error"
         >
-          {params.error}
+          <p className="font-bold">
+            No se pudo completar la operación
+          </p>
+
+          <p className="mt-1">{params.error}</p>
         </div>
       )}
 
-      {/* FORMULARIO DE ALTA */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-slate-900">
+      {/* INDICADORES DE RESUMEN */}
+      {!error && (
+        <section
+          aria-label="Resumen de planes"
+          className="grid gap-4 sm:grid-cols-2"
+        >
+          <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-medium text-ui-text-secondary">
+              Planes registrados
+            </h2>
+
+            <p className="mt-2 text-3xl font-bold text-ui-text">
+              {planes.length}
+            </p>
+          </article>
+
+          <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-medium text-ui-text-secondary">
+              Precio desde
+            </h2>
+
+            <p className="mt-2 text-3xl font-bold text-ui-text">
+              {precioMinimo === null
+                ? "Sin planes"
+                : formatoMoneda.format(precioMinimo)}
+            </p>
+          </article>
+        </section>
+      )}
+
+      {/* FORMULARIO DE CREACIÓN */}
+      <section
+        aria-labelledby="titulo-nuevo-plan"
+        className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <h2
+          id="titulo-nuevo-plan"
+          className="text-xl font-bold text-ui-text"
+        >
           Registrar nuevo plan
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-2 text-ui-text-secondary">
           Completá los datos para crear una nueva membresía.
+          Todos los campos son obligatorios.
         </p>
 
         <form
           action={crearPlan}
-          className="mt-6 grid gap-4 md:grid-cols-3"
+          className="mt-5 grid gap-5 md:grid-cols-3"
         >
-          <label className="text-sm font-medium text-slate-700">
+          <label className="font-medium text-ui-text">
             Nombre del plan
 
             <input
@@ -100,168 +151,227 @@ export default async function PlanesPage({ searchParams }: Props) {
               required
               maxLength={100}
               placeholder="Ej. Plan mensual"
-              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-blue-600"
+              className={estiloInput}
             />
           </label>
 
-          <label className="text-sm font-medium text-slate-700">
+          <label className="font-medium text-ui-text">
             Precio (ARS)
 
             <input
               name="precio"
               type="number"
+              inputMode="decimal"
               required
               min="0.01"
               max="99999999.99"
               step="0.01"
-              placeholder="15000"
-              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-blue-600"
+              placeholder="25000"
+              className={estiloInput}
             />
+
+            <span className="mt-1 block text-sm font-normal text-ui-text-secondary">
+              Hasta dos decimales.
+            </span>
           </label>
 
-          <label className="text-sm font-medium text-slate-700">
+          <label className="font-medium text-ui-text">
             Duración (días)
 
             <input
               name="duracion_dias"
               type="number"
+              inputMode="numeric"
               required
               min="1"
               max="3650"
               step="1"
               defaultValue={30}
-              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-blue-600"
+              className={estiloInput}
             />
+
+            <span className="mt-1 block text-sm font-normal text-ui-text-secondary">
+              Entre 1 y 3650 días.
+            </span>
           </label>
 
           <div className="md:col-span-3">
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
-            >
-              Crear plan
-            </button>
+            <BotonGuardarPlan
+              texto="+ Crear plan"
+              textoPendiente="Creando plan..."
+              className="w-full sm:w-auto"
+            />
           </div>
         </form>
       </section>
 
       {/* LISTADO DE PLANES */}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 p-6">
-          <h2 className="text-xl font-semibold text-slate-900">
+      <section
+        aria-labelledby="titulo-planes"
+        className="space-y-4"
+      >
+        <header>
+          <h2
+            id="titulo-planes"
+            className="text-xl font-bold text-ui-text"
+          >
             Planes registrados
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
-            {error
-              ? "No se pudo obtener el listado."
-              : `${planes.length} planes encontrados`}
-          </p>
-        </div>
+          {!error && (
+            <p className="mt-1 text-ui-text-secondary">
+              {planes.length === 1
+                ? "1 plan disponible"
+                : `${planes.length} planes disponibles`}
+            </p>
+          )}
+        </header>
 
         {error ? (
           <div
             role="alert"
-            className="p-6 text-sm text-red-700"
+            className="space-y-4 rounded-xl border border-ui-error bg-red-50 p-5"
           >
-            Ocurrió un error al consultar los planes.
-            Verificá la conexión con Supabase y los permisos.
+            <p className="font-semibold text-ui-error">
+              No se pudieron consultar los planes.
+            </p>
+
+            <Link
+              href="/planes"
+              className="inline-flex min-h-12 items-center rounded-lg border border-ui-border bg-white px-5 font-semibold text-ui-text"
+            >
+              Volver a intentar
+            </Link>
           </div>
         ) : planes.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
+            <p className="font-semibold text-ui-text">
               Todavía no hay planes registrados.
+            </p>
+
+            <p className="mt-2 text-ui-text-secondary">
+              Utilizá el formulario superior para crear
+              tu primer plan.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="grid items-start gap-5 lg:grid-cols-2 xl:grid-cols-3">
             {planes.map((plan) => (
               <article
                 key={plan.id}
-                className="space-y-5 p-6"
+                aria-labelledby={`plan-${plan.id}`}
+                className="min-w-0 space-y-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 {/* INFORMACIÓN DEL PLAN */}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {plan.nombre}
-                    </h3>
+                <header>
+                  <p className="text-sm font-semibold text-ui-primary">
+                    Plan de membresía
+                  </p>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                  <h3
+                    id={`plan-${plan.id}`}
+                    className="mt-2 break-words text-xl font-bold text-ui-text"
+                  >
+                    {plan.nombre}
+                  </h3>
+                </header>
+
+                <dl className="space-y-3">
+                  <div>
+                    <dt className="text-sm text-ui-text-secondary">
+                      Precio del plan
+                    </dt>
+
+                    <dd className="mt-1 break-words text-2xl font-bold text-ui-text">
                       {formatoMoneda.format(plan.precio)}
-                      {" · "}
-                      {plan.duracion_dias} días
-                    </p>
+                    </dd>
                   </div>
 
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
-                    Membresía
-                  </span>
-                </div>
+                  <div>
+                    <dt className="text-sm text-ui-text-secondary">
+                      Duración
+                    </dt>
+
+                    <dd className="mt-1 font-semibold text-ui-text">
+                      {plan.duracion_dias == null
+                        ? "Sin duración definida"
+                        : `${plan.duracion_dias} días`}
+                    </dd>
+                  </div>
+                </dl>
 
                 {/* FORMULARIO DE EDICIÓN */}
-                <form
-                  action={actualizarPlan}
-                  className="grid gap-3 rounded-lg bg-slate-50 p-4 md:grid-cols-4"
-                >
-                  <input
-                    type="hidden"
-                    name="id"
-                    value={plan.id}
-                  />
+                <details className="rounded-lg border border-ui-border">
+                  <summary className="min-h-12 cursor-pointer rounded-lg px-4 py-3 font-semibold text-ui-primary hover:bg-blue-50">
+                    Editar plan
 
-                  <label className="text-xs font-medium text-slate-600">
-                    Nombre
+                    <span className="sr-only">
+                      {" "}{plan.nombre}
+                    </span>
+                  </summary>
 
+                  <form
+                    action={actualizarPlan}
+                    className="space-y-4 border-t border-slate-200 p-4"
+                  >
                     <input
-                      name="nombre"
-                      type="text"
-                      required
-                      maxLength={100}
-                      defaultValue={plan.nombre}
-                      className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
+                      type="hidden"
+                      name="id"
+                      value={plan.id}
                     />
-                  </label>
 
-                  <label className="text-xs font-medium text-slate-600">
-                    Precio (ARS)
+                    <label className="block font-medium text-ui-text">
+                      Nombre del plan
 
-                    <input
-                      name="precio"
-                      type="number"
-                      required
-                      min="0.01"
-                      max="99999999.99"
-                      step="0.01"
-                      defaultValue={plan.precio}
-                      className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
+                      <input
+                        name="nombre"
+                        type="text"
+                        required
+                        maxLength={100}
+                        defaultValue={plan.nombre}
+                        className={estiloInput}
+                      />
+                    </label>
+
+                    <label className="block font-medium text-ui-text">
+                      Precio (ARS)
+
+                      <input
+                        name="precio"
+                        type="number"
+                        inputMode="decimal"
+                        required
+                        min="0.01"
+                        max="99999999.99"
+                        step="0.01"
+                        defaultValue={plan.precio}
+                        className={estiloInput}
+                      />
+                    </label>
+
+                    <label className="block font-medium text-ui-text">
+                      Duración (días)
+
+                      <input
+                        name="duracion_dias"
+                        type="number"
+                        inputMode="numeric"
+                        required
+                        min="1"
+                        max="3650"
+                        step="1"
+                        defaultValue={plan.duracion_dias ?? ""}
+                        className={estiloInput}
+                      />
+                    </label>
+
+                    <BotonGuardarPlan
+                      texto="Guardar cambios"
+                      textoPendiente="Guardando cambios..."
+                      className="w-full"
                     />
-                  </label>
-
-                  <label className="text-xs font-medium text-slate-600">
-                    Duración (días)
-
-                    <input
-                      name="duracion_dias"
-                      type="number"
-                      required
-                      min="1"
-                      max="3650"
-                      step="1"
-                      defaultValue={plan.duracion_dias}
-                      className="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm"
-                    />
-                  </label>
-
-                  <div className="flex items-end">
-                    <button
-                      type="submit"
-                      className="w-full rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-                    >
-                      Guardar cambios
-                    </button>
-                  </div>
-                </form>
+                  </form>
+                </details>
 
                 {/* ELIMINACIÓN CON CONFIRMACIÓN */}
                 <PlanDeleteButton
@@ -273,6 +383,6 @@ export default async function PlanesPage({ searchParams }: Props) {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

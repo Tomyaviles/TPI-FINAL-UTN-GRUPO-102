@@ -1,9 +1,8 @@
-
 import Link from "next/link";
 import { requerirRol } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import SocioForm from "@/components/socios/SocioForm";
-import type { EstadoCuota } from "@/types/database";
+import { hoyComoTexto, obtenerEstadoCuota, ETIQUETAS_ESTADO_CUOTA, type EstadoCuotaEfectivo } from "@/lib/estado-cuota";
 
 type SearchParams = {
   q?: string;
@@ -17,23 +16,19 @@ type Props = {
   searchParams: Promise<SearchParams>;
 };
 
-const nombresEstado: Record<EstadoCuota, string> = {
-  al_dia: "Al día",
-  vencido: "Vencido",
-  suspendido: "Suspendido",
-};
-
-const coloresEstado: Record<EstadoCuota, string> = {
+const coloresEstado: Record<EstadoCuotaEfectivo, string> = {
   al_dia: "bg-green-100 text-green-800",
+  vence_hoy: "bg-amber-100 text-amber-800",
   vencido: "bg-amber-100 text-amber-800",
   suspendido: "bg-red-100 text-red-800",
+  sin_vencimiento: "bg-amber-100 text-amber-800",
 };
 
 export default async function SociosPage({
   searchParams,
 }: Props) {
   // Recepción también entra: el RLS le muestra solo los socios de su sede
-  await requerirRol(["admin", "recepcion"]);
+  const perfil = await requerirRol(["admin", "recepcion"]);
 
   const params = await searchParams;
   const supabase = await createClient();
@@ -82,17 +77,45 @@ export default async function SociosPage({
     consulta = consulta.eq("sede_id", sedeSeleccionada);
   }
 
-  // Filtro por estado de cuota.
-  if (
-    estadoSeleccionado === "al_dia" ||
-    estadoSeleccionado === "vencido" ||
-    estadoSeleccionado === "suspendido"
-  ) {
-    consulta = consulta.eq(
-      "estado_cuota",
-      estadoSeleccionado
-    );
+
+  // Filtrar en la base según el estado efectivo, respetando RLS.
+  const hoy = hoyComoTexto();
+
+  switch (estadoSeleccionado) {
+    case "al_dia":
+      consulta = consulta
+        .eq("estado_cuota", "al_dia")
+        .gt("fecha_vencimiento", hoy);
+      break;
+
+    case "vence_hoy":
+      consulta = consulta
+        .eq("estado_cuota", "al_dia")
+        .eq("fecha_vencimiento", hoy);
+      break;
+
+    case "vencido":
+      consulta = consulta.or(
+        `estado_cuota.eq.vencido,` +
+        `and(estado_cuota.eq.al_dia,fecha_vencimiento.lt.${hoy}),` +
+        `and(estado_cuota.is.null,fecha_vencimiento.not.is.null),` +
+        `and(estado_cuota.not.in.(al_dia,vencido,suspendido),fecha_vencimiento.not.is.null)`
+      );
+      break;
+
+    case "suspendido":
+      consulta = consulta.eq("estado_cuota", "suspendido");
+      break;
+
+    case "sin_vencimiento":
+      consulta = consulta
+        .is("fecha_vencimiento", null)
+        .or(
+          "estado_cuota.is.null,estado_cuota.not.in.(vencido,suspendido)"
+        );
+      break;
   }
+
 
   const {
     data: socios,
@@ -174,6 +197,7 @@ export default async function SociosPage({
           <SocioForm
             sedes={sedes ?? []}
             planes={planes ?? []}
+            esAdmin={perfil.rol === "admin"}
           />
         )}
       </section>
@@ -236,6 +260,12 @@ export default async function SociosPage({
               </option>
               <option value="al_dia">
                 Al día
+              </option>
+              <option value="vence_hoy">
+                Vence hoy
+              </option>
+              <option value="sin_vencimiento">
+                Sin fecha de vencimiento
               </option>
               <option value="vencido">
                 Vencido
@@ -317,8 +347,7 @@ export default async function SociosPage({
 
               <tbody className="divide-y divide-slate-100">
                 {socios.map((socio) => {
-                  const estado =
-                    socio.estado_cuota as EstadoCuota;
+                  const estado = obtenerEstadoCuota(socio, hoy);
 
                   return (
                     <tr
@@ -352,7 +381,7 @@ export default async function SociosPage({
                             "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {nombresEstado[estado] ?? estado}
+                          {ETIQUETAS_ESTADO_CUOTA[estado]}
                         </span>
                       </td>
 

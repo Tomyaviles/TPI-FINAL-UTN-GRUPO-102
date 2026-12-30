@@ -39,7 +39,7 @@ auth.users 1 ─── 1 perfiles (Cada usuario del sistema tiene un perfil)
 
 Clave foránea: perfiles.id ➔ auth.users.id
 
-Descripción: Supabase Auth guarda el email y la contraseña; la tabla perfiles completa esa información con el rol del usuario, que define a qué pantallas y acciones tiene acceso.
+Descripción: Supabase Auth administra la identidad y las credenciales, almacenando las contraseñas mediante hashes; la tabla perfiles completa esa información con el rol del usuario, que define a qué pantallas y acciones tiene acceso.
 
 📑 Detalle de Tablas y Entidades
 1. sedes
@@ -67,7 +67,7 @@ Tabla principal de clientes del gimnasio.
 
 id (UUID, PK): Identificador del socio.
 
-user_id (UUID, FK, opcional): Relación con auth.users de Supabase para acceso a la App Móvil.
+user_id (UUID, opcional): Identificador previsto para vincular al socio con una cuenta de Supabase Auth. El portal móvil permanece pendiente.
 
 sede_id (UUID, FK): Sede a la que pertenece el socio.
 
@@ -115,8 +115,26 @@ sede_id (UUID, FK, opcional): Sede donde trabaja; NULL para el administrador.
 ⚙️ Reglas de Negocio Integradas en el Esquema
 Validación de Ingreso en Puerta: Para dar paso en recepción no hace falta calcular dinámicamente todo el historial de pagos. La API consulta directamente las columnas estado_cuota y fecha_vencimiento de la tabla socios.
 
-Identificación de Morosos: Si fecha_vencimiento < fecha actual, el sistema pasa el estado_cuota a 'vencido', denegando el acceso y habilitando el envío de avisos automáticos de cobro.
+Identificación de Morosos: El estado efectivo se calcula según el estado persistido y la fecha de vencimiento. No se modifica automáticamente el estado almacenado por el paso del tiempo. Los avisos automáticos permanecen pendientes.
 
 Acceso Móvil Opcional: La columna user_id de la tabla socios es opcional (acepta valores NULL). Esto permite que un recepcionista dé de alta a un socio de forma inmediata sin obligarlo a crear una cuenta o correo en el momento.
 
 Control de Acceso por Rol: Cada usuario que inicia sesión tiene un registro en perfiles con su rol. El sistema consulta ese rol para decidir qué pantallas mostrar y qué operaciones permitir (por ejemplo, solo el administrador puede crear planes o ver el dashboard).
+
+## Ampliacion de pagos y membresias
+
+- operacion_id: UUID opcional para reconocer reintentos.
+- vencimiento_resultante: DATE opcional.
+- Ambos atributos conservan las relaciones existentes.
+- El pago y la renovacion son operaciones atomicas.
+- Los estados efectivos incluyen vence_hoy y sin_vencimiento.
+- El ingreso se valida mediante DNI.
+- Solo los ingresos autorizados generan asistencias.
+- Se permite el ingreso de socios habilitados en distintas sedes.
+
+Las migraciones adicionales fueron aplicadas y verificadas
+en Supabase el 28/12/2026.
+
+Las pruebas SQL posteriores utilizaron transacciones con
+ROLLBACK. No se detectaron socios ni planes temporales
+después de finalizar las verificaciones.

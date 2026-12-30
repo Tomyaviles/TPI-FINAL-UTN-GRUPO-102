@@ -25,9 +25,19 @@ export default async function RootLayout({
   return (
     <html lang="es">
       <body className={`${geistSans.variable} antialiased`}>
+        <a
+          href="#contenido-principal"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-blue-800 focus:px-5 focus:py-3 focus:text-white"
+        >
+          Saltar al contenido principal
+        </a>
         <div className="flex min-h-screen flex-col md:flex-row">
           <Sidebar nombre={perfil?.nombre ?? null} rol={perfil?.rol ?? null} />
-          <main className="flex-1 bg-slate-50 p-4 text-slate-900 md:p-8">
+          <main
+            id="contenido-principal"
+            tabIndex={-1}
+            className="flex-1 bg-slate-50 p-4 text-slate-900 md:p-8"
+          >
             {children}
           </main>
         </div>

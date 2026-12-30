@@ -1,9 +1,103 @@
+
 @import "tailwindcss";
+
+/*
+   1. Sistema de diseño accesible
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Superficies */
+  --ui-background: #f8fafc;
+  --ui-surface: #ffffff;
+  --ui-navigation: #0f172a;
+
+  /* Textos */
+  --ui-text: #0f172a;
+  --ui-text-secondary: #334155;
+
+  /* Acciones */
+  --ui-primary: #1d4ed8;
+  --ui-primary-hover: #1e40af;
+
+  /* Estados semánticos */
+  --ui-success: #166534;
+  --ui-error: #b91c1c;
+  --ui-warning: #9a3412;
+  --ui-info: #1d4ed8;
+
+  /* Bordes y foco */
+  --ui-border: #64748b;
+  --ui-focus: #2563eb;
+}
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
+
+  --color-ui-background: var(--ui-background);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-navigation: var(--ui-navigation);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-secondary: var(--ui-text-secondary);
+  --color-ui-primary: var(--ui-primary);
+  --color-ui-primary-hover: var(--ui-primary-hover);
+  --color-ui-success: var(--ui-success);
+  --color-ui-error: var(--ui-error);
+  --color-ui-warning: var(--ui-warning);
+  --color-ui-info: var(--ui-info);
+  --color-ui-border: var(--ui-border);
+}
+
+/*
+   2. Estilos generales
+   */
+
+html {
+  font-size: 100%;
 }
 
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background-color: var(--ui-background);
+  color: var(--ui-text);
+  line-height: 1.6;
+}
+
+/*
+   3. Navegación accesible por teclado
+ */
+
+:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+/*
+   4. Preferencias de movimiento reducido
+   */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+   5. Compatibilidad con alto contraste
+   del sistema operativo
+   */
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
 }

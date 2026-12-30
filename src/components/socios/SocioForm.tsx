@@ -6,6 +6,7 @@ type Props = {
   sedes: Sede[];
   planes: Plan[];
   socio?: Socio;
+  esAdmin: boolean;
 };
 
 const inputClass =
@@ -15,8 +16,14 @@ export default function SocioForm({
   sedes,
   planes,
   socio,
+  esAdmin,
 }: Props) {
   const editando = Boolean(socio);
+
+  // RN-12: recepción no puede suspender ni sacar una suspensión
+  const suspendido = socio?.estado_cuota === "suspendido";
+  const mostrarSuspendido = esAdmin || suspendido;
+  const mostrarOtros = esAdmin || !suspendido;
 
   return (
     <form
@@ -134,9 +141,9 @@ export default function SocioForm({
           defaultValue={socio?.estado_cuota ?? "al_dia"}
           className={inputClass}
         >
-          <option value="al_dia">Al día</option>
-          <option value="vencido">Vencido</option>
-          <option value="suspendido">Suspendido</option>
+          {mostrarOtros && <option value="al_dia">Al día</option>}
+          {mostrarOtros && <option value="vencido">Vencido</option>}
+          {mostrarSuspendido && <option value="suspendido">Suspendido</option>}
         </select>
       </label>
 

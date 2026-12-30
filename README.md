@@ -17,7 +17,7 @@ Trabajo Final Integrador para la Tecnicatura Universitaria en Programación a Di
 ---
 
 ## Descripción del Proyecto
-Sistema web multisede enfocado en la administración integral de gimnasios. La solución permite centralizar el control de socios, la gestión de planes y cuotas mensuales, el registro automatizado de vencimientos y el control de ingresos/asistencia en tiempo real, adaptándose tanto a la administración general como a la autogestión de socios desde dispositivos móviles.
+Sistema web multisede enfocado en la administración integral de gimnasios. La solución permite centralizar el control de socios, la gestión de planes y cuotas mensuales, el registro automatizado de vencimientos y el control de ingresos/asistencia en tiempo real, con una interfaz adaptable a diferentes dispositivos. El portal de autogestión del socio queda previsto para una etapa posterior.
 
 ---
 
@@ -34,13 +34,13 @@ Sistema web multisede enfocado en la administración integral de gimnasios. La s
 
 ### 3. Membresías y Cobros
 - Administración de planes, tarifas y períodos de vigencia.
-- Registro de pagos de cuotas y cálculo automático de fechas de vencimiento.
+- Registro atómico de pagos y cálculo automático de vencimientos, con protección idempotente frente a reintentos.
 - Identificación instantánea de socios morosos y estado de cuenta.
 
 ### 4. Control de Ingreso y Asistencia
 - Verificación del estado de la membresía en tiempo real mediante API al momento del acceso.
 - Registro automatizado de ingresos y asistencias discriminados por sede y franja horaria.
-- Generación de token QR para la validación en puerta.
+- Validación de ingreso mediante DNI. La generación de QR (RF-13) permanece pendiente.
 
 ### 5. Panel de Control (Dashboard)
 - Indicadores básicos de gestión: total de socios activos, cobranza acumulada del mes y métricas de morosidad.
@@ -71,7 +71,7 @@ Se desarrollarán solo si los tiempos lo permiten (RF-15 a RF-18, módulos 7 a 1
     * [`Propuesta_Proyecto.md`](./docs/Propuesta_Proyecto.md): Problema, actores, stack y alcance.
     * [`Requerimientos.md`](./docs/Requerimientos.md): Requerimientos funcionales (RF-01 a RF-18) y no funcionales (RNF-01 a RNF-09).
     * [`CASOS_DE_USO.md`](./docs/CASOS_DE_USO.md): Actores, diagrama y especificación de casos de uso.
-    * [`REGLAS_NEGOCIO.md`](./docs/REGLAS_NEGOCIO.md): Catálogo de reglas de negocio (RN-01 a RN-25).
+    * [`REGLAS_NEGOCIO.md`](./docs/REGLAS_NEGOCIO.md): Catálogo de reglas de negocio (RN-01 a RN-28).
     * [`TRAZABILIDAD.md`](./docs/TRAZABILIDAD.md): Matriz RF → CU → RN → módulo → tabla → código.
   * **Diseño**
     * [`ARQUITECTURA.md`](./docs/ARQUITECTURA.md): Capas, seguridad por rol, despliegue y decisiones de arquitectura.
@@ -108,3 +108,65 @@ Se desarrollarán solo si los tiempos lo permiten (RF-15 a RF-18, módulos 7 a 1
 - [x] **1.ª Entrega (30/08):** Propuesta de proyecto, stack tecnológico y repositorio inicial.
 - [x] **2.ª Entrega (27/09):** Esquema de base de datos y listado de módulos aprobados (Regularidad).
 - [ ] **Entrega Final (14/11):** Repositorio completo, servicio en la nube activo, informe y video explicativo.
+
+## Verificación de calidad
+
+Comandos de comprobación local:
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+npm run build
+```
+
+Resultado registrado de la integración del 28/12/2026:
+
+- TypeScript: sin errores.
+- ESLint: sin errores.
+- Vitest: 303 pruebas aprobadas en 14 archivos.
+- Commit de referencia: 66195b4.
+
+Las pruebas cubren permisos, socios, cobros, atomicidad,
+idempotencia, morosidad, ingreso, métricas y navegación.
+
+## Mejoras de la versión integrada
+
+- Diseño visual consistente y adaptable.
+- Mejoras de contraste y navegación por teclado.
+- Etiquetas y mensajes accesibles.
+- Búsqueda de socios mejorada.
+- Validación y consistencia de cobros.
+- Prevención de duplicaciones por reintentos.
+- Estados efectivos de membresías.
+- Control de ingreso multisede mediante DNI.
+
+## Estado del despliegue
+
+Las migraciones adicionales de la versión integrada fueron
+aplicadas y verificadas en Supabase el 28/12/2026.
+
+Se realizaron respaldos parciales de datos y estructuras.
+Las pruebas SQL utilizaron transacciones con ROLLBACK.
+
+Resultados:
+
+- 303 pruebas automatizadas aprobadas en 14 archivos.
+- 15 verificaciones funcionales SQL aprobadas.
+- 13 verificaciones de seguridad SQL aprobadas.
+- SEG-08 no ejecutada.
+- Compilación de producción exitosa.
+- Corrección de navegación validada manualmente.
+- Registros temporales de prueba: 0.
+
+Pendiente para completar el despliegue:
+
+1. Actualizar el informe final.
+2. Confirmar el alcance de RF-13 (QR).
+3. Integrar los cambios mediante Pull Request.
+4. Verificar la versión publicada en Vercel.
+
+No ejecutar los datos de prueba sobre la base compartida.
+
+La URL publicada puede corresponder a una versión anterior
+hasta completar el despliegue de la integración.
