@@ -246,7 +246,7 @@ Estas mejoras no constituyen una certificación WCAG.
 
 ### 12.5. Verificación y despliegue
 
-La versión integrada local cuenta con 290 pruebas
+La versión integrada local cuenta con 303 pruebas
 automatizadas aprobadas en 14 archivos.
 
 Las migraciones adicionales fueron aplicadas de manera

@@ -102,23 +102,23 @@ C = crea · L = lee · M = modifica · B = borra
 | Estados de cuota | estado-cuota.test.ts | 12 |
 | Métricas | metricas.test.ts | 11 |
 | Validaciones de cobros | validaciones-cobros.test.ts | 51 |
-| Operaciones de cobro | operaciones-cobros.test.ts | 35 |
+| Operaciones de cobro | operaciones-cobros.test.ts | 40 |
 | Respuestas idempotentes | respuestas-idempotentes.test.ts | 20 |
 | Menú y navegación | menu.test.ts | 5 |
-| Socios | socios.test.ts | 11 |
+| Socios | socios.test.ts | 15 |
 | Morosidad | morosidad.test.ts | 21 |
 | Control de ingreso | ingreso.test.ts | 16 |
 | Cobros | cobros.test.ts | 30 |
-| Permisos | permisos-base.test.ts | 20 |
-| **Total** | **14 archivos** | **290** |
+| Permisos | permisos-base.test.ts | 24 |
+| **Total** | **14 archivos** | **303** |
 
 ### Resultado de la integración local
 
 - TypeScript: sin errores informados.
 - ESLint: sin errores informados.
-- Vitest: 290 de 290 pruebas aprobadas.
-- Commit de referencia: 66195b4.
-- Fecha de verificación: 28/12/2026.
+- Vitest: 303 de 303 pruebas aprobadas.
+- Commit de referencia: 3e80850.
+- Fecha de verificación: 30/12/2026.
 
 El estado Implementado indica disponibilidad del código
 en la versión integrada local.
@@ -137,7 +137,7 @@ Commit de código verificado: 66195b4.
 |---|---|
 | TypeScript | Sin errores |
 | ESLint | Sin errores |
-| Vitest | 290/290 aprobadas |
+| Vitest | 303/303 aprobadas |
 | Archivos de pruebas | 14/14 aprobados |
 | Build de producción | Aprobado |
 | Integración SQL funcional | 15/15 aprobadas |

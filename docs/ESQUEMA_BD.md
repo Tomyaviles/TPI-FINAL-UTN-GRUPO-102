@@ -200,6 +200,7 @@ de socios en distintas sucursales.
 | 20261222231000_correccion_morosidad.sql | Actualización de la vista de morosos. |
 | 20261222231500_validacion_cobros.sql | Validaciones y consistencia de cobros. |
 | 20261223213000_idempotencia_cobros.sql | Prevención de cobros duplicados por reintentos. |
+| 20261230120000_solo_admin_suspende.sql | Solo el administrador puede suspender socios (RN-12). |
 
 ## 9. Verificación y estado de implementación
 
@@ -208,7 +209,7 @@ mediante:
 
 - TypeScript sin errores.
 - ESLint sin errores.
-- 290 pruebas automatizadas aprobadas.
+- 303 pruebas automatizadas aprobadas.
 - 14 archivos de pruebas aprobados.
 
 El presente documento describe el esquema de la versión

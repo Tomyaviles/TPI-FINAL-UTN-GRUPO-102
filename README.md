@@ -124,7 +124,7 @@ Resultado registrado de la integración del 28/12/2026:
 
 - TypeScript: sin errores.
 - ESLint: sin errores.
-- Vitest: 290 pruebas aprobadas en 14 archivos.
+- Vitest: 303 pruebas aprobadas en 14 archivos.
 - Commit de referencia: 66195b4.
 
 Las pruebas cubren permisos, socios, cobros, atomicidad,
@@ -151,7 +151,7 @@ Las pruebas SQL utilizaron transacciones con ROLLBACK.
 
 Resultados:
 
-- 290 pruebas automatizadas aprobadas en 14 archivos.
+- 303 pruebas automatizadas aprobadas en 14 archivos.
 - 15 verificaciones funcionales SQL aprobadas.
 - 13 verificaciones de seguridad SQL aprobadas.
 - SEG-08 no ejecutada.

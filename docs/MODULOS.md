@@ -83,7 +83,7 @@ Cada módulo del núcleo mínimo se traduce, en el proyecto Next.js (App Router)
 
 ## 5. Estado de integración
 
-La versión integrada cuenta con 290 pruebas automatizadas
+La versión integrada cuenta con 303 pruebas automatizadas
 aprobadas en 14 archivos.
 
 Se incorporaron mejoras de accesibilidad, navegación por teclado,
