@@ -13,7 +13,7 @@ El sistema se organiza en módulos funcionales, cada uno alineado a un actor o p
 **Estados posibles:** 
 * `Diseñado`: Definido en esquema/alcance, código aún no iniciado.
 * `En desarrollo`: Scaffolding o código parcial subido al repositorio.
-* `Implementado`: Código funcional en la versión integrada local; sujeto a verificación del despliegue.
+* `Implementado`: Código funcional en la versión integrada y publicada en Vercel.
 
 ---
 

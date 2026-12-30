@@ -341,7 +341,7 @@ flowchart LR
 - Operador sin permisos o sin sede determinada: operación rechazada.
 - Los ingresos rechazados no generan asistencias.
 
-> Estado: implementado mediante DNI en la versión integrada local.
+> Estado: implementado mediante DNI en la versión integrada.
 > La generación de QR (RF-13) permanece pendiente.
 > Las migraciones fueron aplicadas y verificadas en Supabase.
 > El control de ingreso fue incluido en las pruebas SQL
